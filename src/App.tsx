@@ -1,279 +1,274 @@
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
+  Menu,
+  Minus,
+  Plus,
   Search,
   ShoppingBag,
   User,
-  Menu,
   X,
-  Plus,
-  Minus,
-  ArrowRight,
-  ArrowLeft,
 } from 'lucide-react';
 
-interface ColorOption {
+interface Swatch {
+  label: string;
+  color: string;
+}
+
+interface ProductItem {
+  id: string;
   name: string;
-  hex: string;
-}
-
-interface StoreItem {
-  id: string;
-  title: string;
-  group: 'knitwear' | 'breezewear' | 'carousel';
+  area: 'grid1' | 'grid2' | 'slider';
   price: number;
-  originalPrice?: number;
+  comparePrice?: number;
   soldOut?: boolean;
-  saveLabel?: string;
+  saveTag?: string;
   sizes: string[];
-  colors: ColorOption[];
+  swatches: Swatch[];
 }
 
-interface BagEntry {
-  id: string;
-  item: StoreItem;
-  color: ColorOption;
+interface BagLine {
+  key: string;
+  product: ProductItem;
+  swatch: Swatch;
   size: string;
-  qty: number;
+  quantity: number;
 }
 
-const ITEMS: StoreItem[] = [
-  // Grid 1
+const CATALOG: ProductItem[] = [
   {
     id: 'layer-cake-long-sleeve',
-    title: 'LAYER CAKE LONG SLEEVE',
-    group: 'knitwear',
+    name: 'LAYER CAKE LONG SLEEVE',
+    area: 'grid1',
     price: 379000,
-    originalPrice: 799000,
+    comparePrice: 799000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [
-      { name: 'Forest / Burgundy', hex: '#233B2E' },
-      { name: 'Navy', hex: '#19234A' },
+    swatches: [
+      { label: 'Forest / Burgundy', color: '#233B2E' },
+      { label: 'Navy', color: '#19234A' },
     ],
   },
   {
     id: 'cable-knit-cotton-gg-half-zip',
-    title: 'CABLE-KNIT COTTON GG HALF-ZIP SWEATER',
-    group: 'knitwear',
+    name: 'CABLE-KNIT COTTON GG HALF-ZIP SWEATER',
+    area: 'grid1',
     price: 379000,
-    originalPrice: 799000,
+    comparePrice: 799000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [
-      { name: 'Dark Espresso', hex: '#3B2822' },
-      { name: 'Mahogany', hex: '#6E2A25' },
-      { name: 'Cream', hex: '#F3EFE6' },
+    swatches: [
+      { label: 'Espresso', color: '#3B2822' },
+      { label: 'Mahogany', color: '#6E2A25' },
+      { label: 'Cream', color: '#F3EFE6' },
     ],
   },
   {
     id: 'grand-prix-knitwear',
-    title: 'GRAND PRIX KNITWEAR',
-    group: 'knitwear',
+    name: 'GRAND PRIX KNITWEAR',
+    area: 'grid1',
     price: 429000,
-    originalPrice: 999000,
+    comparePrice: 999000,
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [
-      { name: 'Off White / Green', hex: '#111111' },
-      { name: 'White', hex: '#F3F2EE' },
+    swatches: [
+      { label: 'Off White / Green', color: '#111111' },
+      { label: 'White', color: '#F3F2EE' },
     ],
   },
   {
     id: 'button-half-zip-knits',
-    title: 'BUTTON HALF ZIP KNITS',
-    group: 'knitwear',
+    name: 'BUTTON HALF ZIP KNITS',
+    area: 'grid1',
     price: 449000,
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [
-      { name: 'Charcoal', hex: '#4E5052' },
-      { name: 'Rust', hex: '#7A382E' },
-      { name: 'Sand', hex: '#EFE4C8' },
+    swatches: [
+      { label: 'Charcoal', color: '#4E5052' },
+      { label: 'Rust', color: '#7A382E' },
+      { label: 'Sand', color: '#EFE4C8' },
     ],
   },
-
-  // Grid 2
   {
     id: 'cheetah-t-shirt-foaming',
-    title: 'CHEETAH T-SHIRT FOAMING',
-    group: 'breezewear',
+    name: 'CHEETAH T-SHIRT FOAMING',
+    area: 'grid2',
     price: 199000,
-    originalPrice: 399000,
+    comparePrice: 399000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [
-      { name: 'Black', hex: '#141414' },
-      { name: 'White', hex: '#F5F5F5' },
+    swatches: [
+      { label: 'Black', color: '#141414' },
+      { label: 'White', color: '#F5F5F5' },
     ],
   },
   {
     id: 'henley-breezewear-longsleeve',
-    title: 'HENLEY BREEZEWEAR LONGSLEEVE',
-    group: 'breezewear',
+    name: 'HENLEY BREEZEWEAR LONGSLEEVE',
+    area: 'grid2',
     price: 199000,
-    originalPrice: 399000,
+    comparePrice: 399000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [
-      { name: 'Black', hex: '#111111' },
-      { name: 'Navy', hex: '#1E2D5E' },
-      { name: 'Burgundy', hex: '#6E2323' },
-      { name: 'Stone', hex: '#8E8A84' },
-      { name: 'Ecru', hex: '#EFECE6' },
+    swatches: [
+      { label: 'Black', color: '#111111' },
+      { label: 'Navy', color: '#1E2D5E' },
+      { label: 'Burgundy', color: '#6E2323' },
+      { label: 'Stone', color: '#8E8A84' },
+      { label: 'Ecru', color: '#EFECE6' },
     ],
   },
   {
     id: 'half-zip-breezewear-signore',
-    title: 'HALF ZIP BREEZEWEAR SIGNORE',
-    group: 'breezewear',
+    name: 'HALF ZIP BREEZEWEAR SIGNORE',
+    area: 'grid2',
     price: 279000,
-    originalPrice: 499000,
+    comparePrice: 499000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [
-      { name: 'Black', hex: '#111111' },
-      { name: 'Brown', hex: '#6B362E' },
-      { name: 'Cobalt', hex: '#1E2F6B' },
+    swatches: [
+      { label: 'Black', color: '#111111' },
+      { label: 'Brown', color: '#6B362E' },
+      { label: 'Cobalt', color: '#1E2F6B' },
     ],
   },
   {
     id: 'henley-shirt-breezewear-2-34',
-    title: 'HENLEY SHIRT BREEZEWEAR 2.0 - 3/4 SLEEVE - WHITE',
-    group: 'breezewear',
+    name: 'HENLEY SHIRT BREEZEWEAR 2.0 - 3/4 SLEEVE - WHITE',
+    area: 'grid2',
     price: 149000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [{ name: 'White', hex: '#F6F5F0' }],
+    swatches: [{ label: 'White', color: '#F6F5F0' }],
   },
-
-  // Carousel
   {
     id: 'layer-cake-polo-knitwear',
-    title: 'Layer Cake Polo Knitwear',
-    group: 'carousel',
+    name: 'Layer Cake Polo Knitwear',
+    area: 'slider',
     price: 249000,
-    originalPrice: 449000,
-    saveLabel: 'Save 200.000,00',
+    comparePrice: 449000,
+    saveTag: 'Save 200.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [{ name: 'Black / Pink', hex: '#181818' }],
+    swatches: [{ label: 'Black / Pink', color: '#181818' }],
   },
   {
     id: 'overshirt-denim',
-    title: 'Overshirt Denim',
-    group: 'carousel',
+    name: 'Overshirt Denim',
+    area: 'slider',
     price: 249000,
-    originalPrice: 499000,
-    saveLabel: 'Save 250.000,00',
+    comparePrice: 499000,
+    saveTag: 'Save 250.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [{ name: 'Washed Black', hex: '#19191B' }],
+    swatches: [{ label: 'Washed Black', color: '#19191B' }],
   },
   {
     id: 'minimal-knitwear-half-zip',
-    title: 'Minimal Knitwear Half Zip',
-    group: 'carousel',
+    name: 'Minimal Knitwear Half Zip',
+    area: 'slider',
     price: 299000,
-    originalPrice: 699000,
-    saveLabel: 'Save 400.000,00',
+    comparePrice: 699000,
+    saveTag: 'Save 400.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [{ name: 'Brown', hex: '#3A281E' }],
+    swatches: [{ label: 'Brown', color: '#3A281E' }],
   },
   {
     id: 'cotton-rich-half-zip-knitwear',
-    title: 'Cotton Rich Half Zip Knitwear',
-    group: 'carousel',
+    name: 'Cotton Rich Half Zip Knitwear',
+    area: 'slider',
     price: 249000,
-    originalPrice: 699000,
-    saveLabel: 'Save 450.000,00',
+    comparePrice: 699000,
+    saveTag: 'Save 450.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    colors: [{ name: 'Olive', hex: '#3E4B27' }],
+    swatches: [{ label: 'Olive', color: '#3E4B27' }],
   },
 ];
 
-function formatRp(amount: number) {
+function formatRupiah(value: number) {
   return (
     'RP ' +
-    amount.toLocaleString('id-ID', {
+    value.toLocaleString('id-ID', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
   );
 }
 
-function formatNumberId(amount: number) {
-  return amount.toLocaleString('id-ID', {
+function formatAmount(value: number) {
+  return value.toLocaleString('id-ID', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 }
 
 export function App() {
-  const [selectedColorMap, setSelectedColorMap] = useState<Record<string, number>>({});
-  const [activeItem, setActiveItem] = useState<StoreItem | null>(null);
-  const [modalColorIdx, setModalColorIdx] = useState(0);
+  const [swatchPick, setSwatchPick] = useState<Record<string, number>>({});
+  const [modalItem, setModalItem] = useState<ProductItem | null>(null);
+  const [modalSwatch, setModalSwatch] = useState(0);
   const [modalSize, setModalSize] = useState('L');
 
-  const [bag, setBag] = useState<BagEntry[]>([]);
+  const [bag, setBag] = useState<BagLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [searchText, setSearchText] = useState('');
 
-  const [expandAllGrid1, setExpandAllGrid1] = useState(false);
-  const [expandAllGrid2, setExpandAllGrid2] = useState(false);
-  const [slideIndex, setSlideIndex] = useState(0);
+  const [showAllFirst, setShowAllFirst] = useState(false);
+  const [showAllSecond, setShowAllSecond] = useState(false);
+  const [sliderPos, setSliderPos] = useState(0);
 
-  const grid1Ref = useRef<HTMLElement | null>(null);
-  const grid2Ref = useRef<HTMLElement | null>(null);
+  const firstGridRef = useRef<HTMLElement | null>(null);
+  const secondGridRef = useRef<HTMLElement | null>(null);
 
-  const knitwearList = ITEMS.filter((item) => item.group === 'knitwear');
-  const breezewearList = ITEMS.filter((item) => item.group === 'breezewear');
-  const carouselList = ITEMS.filter((item) => item.group === 'carousel');
+  const firstItems = CATALOG.filter((p) => p.area === 'grid1');
+  const secondItems = CATALOG.filter((p) => p.area === 'grid2');
+  const sliderItems = CATALOG.filter((p) => p.area === 'slider');
 
-  const matchesQuery = (item: StoreItem) =>
-    !query.trim() || item.title.toLowerCase().includes(query.toLowerCase());
+  const filterBySearch = (p: ProductItem) =>
+    !searchText.trim() || p.name.toLowerCase().includes(searchText.toLowerCase());
 
-  const openItemModal = (item: StoreItem, colorIdx = 0) => {
-    setActiveItem(item);
-    setModalColorIdx(colorIdx);
+  const openProductModal = (item: ProductItem, swatchIdx = 0) => {
+    setModalItem(item);
+    setModalSwatch(swatchIdx);
     setModalSize(item.sizes.includes('L') ? 'L' : item.sizes[0]);
   };
 
-  const handleAddToBag = (item: StoreItem, color: ColorOption, size: string) => {
+  const addItemToBag = (item: ProductItem, swatch: Swatch, size: string) => {
     if (item.soldOut) return;
-    const entryId = `${item.id}-${color.name}-${size}`;
+    const key = `${item.id}-${swatch.label}-${size}`;
     setBag((prev) => {
-      const found = prev.find((entry) => entry.id === entryId);
-      if (found) {
-        return prev.map((entry) =>
-          entry.id === entryId ? { ...entry, qty: entry.qty + 1 } : entry
+      const exists = prev.find((line) => line.key === key);
+      if (exists) {
+        return prev.map((line) =>
+          line.key === key ? { ...line, quantity: line.quantity + 1 } : line
         );
       }
-      return [...prev, { id: entryId, item, color, size, qty: 1 }];
+      return [...prev, { key, product: item, swatch, size, quantity: 1 }];
     });
-    setActiveItem(null);
+    setModalItem(null);
     setBagOpen(true);
   };
 
-  const handleChangeQty = (entryId: string, delta: number) => {
+  const updateBagQty = (key: string, delta: number) => {
     setBag((prev) =>
       prev
-        .map((entry) =>
-          entry.id === entryId ? { ...entry, qty: entry.qty + delta } : entry
+        .map((line) =>
+          line.key === key ? { ...line, quantity: line.quantity + delta } : line
         )
-        .filter((entry) => entry.qty > 0)
+        .filter((line) => line.quantity > 0)
     );
   };
 
-  const totalBagCount = bag.reduce((sum, entry) => sum + entry.qty, 0);
-  const bagSubtotal = bag.reduce(
-    (sum, entry) => sum + entry.item.price * entry.qty,
+  const bagCount = bag.reduce((total, line) => total + line.quantity, 0);
+  const bagTotal = bag.reduce(
+    (total, line) => total + line.product.price * line.quantity,
     0
   );
 
-  const renderProductGridCard = (item: StoreItem) => {
-    const colorIdx = selectedColorMap[item.id] ?? 0;
+  const renderGridProduct = (item: ProductItem) => {
+    const activeIdx = swatchPick[item.id] ?? 0;
 
     return (
       <div key={item.id} className="flex flex-col bg-white">
         <div
-          onClick={() => openItemModal(item, colorIdx)}
+          onClick={() => openProductModal(item, activeIdx)}
           className="relative aspect-square bg-[#F7F7F7] mb-2.5 cursor-pointer"
         >
           {item.soldOut && (
@@ -287,9 +282,9 @@ export function App() {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                openItemModal(item, colorIdx);
+                openProductModal(item, activeIdx);
               }}
-              aria-label={`Quick add ${item.title}`}
+              aria-label={`Quick add ${item.name}`}
               className="absolute bottom-2 right-2 w-7 h-7 bg-white text-[#111111] flex items-center justify-center border border-neutral-200 hover:bg-[#111111] hover:text-white transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -299,39 +294,39 @@ export function App() {
 
         <button
           type="button"
-          onClick={() => openItemModal(item, colorIdx)}
+          onClick={() => openProductModal(item, activeIdx)}
           className="text-left text-[10px] uppercase tracking-[0.05em] text-[#111111] font-medium hover:underline cursor-pointer"
         >
-          {item.title}
+          {item.name}
         </button>
 
         <div className="flex items-center gap-1.5 mt-1 text-[10px] tracking-wide">
           <span
             className={
-              item.originalPrice ? 'text-[#C62828] font-medium' : 'text-[#111111]'
+              item.comparePrice ? 'text-[#C62828] font-medium' : 'text-[#111111]'
             }
           >
-            {formatRp(item.price)}
+            {formatRupiah(item.price)}
           </span>
-          {item.originalPrice && (
+          {item.comparePrice && (
             <span className="text-neutral-400 line-through">
-              {formatRp(item.originalPrice)}
+              {formatRupiah(item.comparePrice)}
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-1.5 mt-2">
-          {item.colors.map((c, idx) => (
+          {item.swatches.map((sw, idx) => (
             <button
               type="button"
-              key={c.name}
+              key={sw.label}
               onClick={() =>
-                setSelectedColorMap((prev) => ({ ...prev, [item.id]: idx }))
+                setSwatchPick((prev) => ({ ...prev, [item.id]: idx }))
               }
-              title={c.name}
-              style={{ backgroundColor: c.hex }}
+              title={sw.label}
+              style={{ backgroundColor: sw.color }}
               className={`w-3 h-3 rounded-full border cursor-pointer ${
-                idx === colorIdx
+                idx === activeIdx
                   ? 'ring-1 ring-offset-1 ring-[#111111] border-[#111111]'
                   : 'border-neutral-300'
               }`}
@@ -342,37 +337,37 @@ export function App() {
     );
   };
 
-  const renderCarouselSlideCard = (item: StoreItem) => {
-    const colorIdx = selectedColorMap[item.id] ?? 0;
+  const renderSliderProduct = (item: ProductItem) => {
+    const activeIdx = swatchPick[item.id] ?? 0;
 
     return (
       <div key={item.id} className="flex flex-col bg-white">
         <div
-          onClick={() => openItemModal(item, colorIdx)}
+          onClick={() => openProductModal(item, activeIdx)}
           className="relative aspect-square bg-[#F7F7F7] mb-2.5 cursor-pointer"
         >
-          {item.saveLabel && (
+          {item.saveTag && (
             <span className="absolute top-2.5 left-2.5 bg-[#141414] text-white text-[10px] px-2.5 py-1 rounded-full tracking-wide">
-              {item.saveLabel}
+              {item.saveTag}
             </span>
           )}
         </div>
 
         <button
           type="button"
-          onClick={() => openItemModal(item, colorIdx)}
+          onClick={() => openProductModal(item, activeIdx)}
           className="text-center text-[11px] text-[#111111] hover:underline cursor-pointer"
         >
-          {item.title}
+          {item.name}
         </button>
 
         <div className="flex items-center justify-center gap-1.5 mt-1 text-[11px]">
           <span className="text-[#C62828] font-medium">
-            {formatNumberId(item.price)}
+            {formatAmount(item.price)}
           </span>
-          {item.originalPrice && (
+          {item.comparePrice && (
             <span className="text-neutral-400 line-through">
-              {formatNumberId(item.originalPrice)}
+              {formatAmount(item.comparePrice)}
             </span>
           )}
         </div>
@@ -380,19 +375,19 @@ export function App() {
     );
   };
 
-  const orderedCarouselItems =
-    slideIndex === 0
-      ? carouselList
-      : [...carouselList.slice(slideIndex), ...carouselList.slice(0, slideIndex)];
+  const rotatedSlider =
+    sliderPos === 0
+      ? sliderItems
+      : [...sliderItems.slice(sliderPos), ...sliderItems.slice(0, sliderPos)];
 
   return (
     <div className="min-h-screen bg-white text-[#111111] rounded-none">
-      {/* Top Announcement Bar */}
+      {/* Top Bar */}
       <div className="bg-black text-white text-[10px] tracking-[0.22em] uppercase py-2 overflow-hidden">
         <div className="animate-marquee">
-          {Array.from({ length: 8 }).map((_, idx) => (
-            <span key={idx} className="mx-8 whitespace-nowrap">
-              {idx % 2 === 0 ? 'FREE SHIPPING' : 'SIGNORE ARCHIVE'}
+          {Array.from({ length: 8 }).map((_, i) => (
+            <span key={i} className="mx-8 whitespace-nowrap">
+              {i % 2 === 0 ? 'FREE SHIPPING' : 'SIGNORE ARCHIVE'}
             </span>
           ))}
         </div>
@@ -403,7 +398,9 @@ export function App() {
         <div className="px-4 sm:px-6 h-12 flex items-center justify-between">
           <button
             type="button"
-            onClick={() => grid1Ref.current?.scrollIntoView({ behavior: 'smooth' })}
+            onClick={() =>
+              firstGridRef.current?.scrollIntoView({ behavior: 'smooth' })
+            }
             aria-label="Menu"
             className="p-1 hover:opacity-60 cursor-pointer"
           >
@@ -413,9 +410,9 @@ export function App() {
           <a
             href="#"
             onClick={() => {
-              setQuery('');
-              setExpandAllGrid1(false);
-              setExpandAllGrid2(false);
+              setSearchText('');
+              setShowAllFirst(false);
+              setShowAllSecond(false);
             }}
             className="font-serif text-lg sm:text-xl tracking-[0.14em] uppercase font-normal"
           >
@@ -426,7 +423,7 @@ export function App() {
             <button
               type="button"
               onClick={() =>
-                grid2Ref.current?.scrollIntoView({ behavior: 'smooth' })
+                secondGridRef.current?.scrollIntoView({ behavior: 'smooth' })
               }
               aria-label="Account"
               className="p-1 hover:opacity-60 cursor-pointer"
@@ -448,9 +445,9 @@ export function App() {
               className="relative p-1 hover:opacity-60 cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
-              {totalBagCount > 0 && (
+              {bagCount > 0 && (
                 <span className="text-[9px] font-semibold ml-0.5">
-                  {totalBagCount}
+                  {bagCount}
                 </span>
               )}
             </button>
@@ -462,15 +459,15 @@ export function App() {
             <Search className="w-3.5 h-3.5 text-neutral-400" />
             <input
               type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search products..."
               className="w-full text-xs focus:outline-none bg-white"
             />
             <button
               type="button"
               onClick={() => {
-                setQuery('');
+                setSearchText('');
                 setSearchOpen(false);
               }}
               className="text-[10px] uppercase tracking-wider text-neutral-500 cursor-pointer"
@@ -484,7 +481,7 @@ export function App() {
       {/* Empty Hero Slot */}
       <section className="h-[62vh] min-h-[340px] w-full bg-white border-b border-neutral-200" />
 
-      {/* Editorial Banner 1 */}
+      {/* Banner 1 */}
       <section className="h-[42vh] min-h-[250px] w-full bg-white border-b border-neutral-200 flex items-end p-4 sm:p-6">
         <p className="max-w-xl text-[#111111] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
           TIMELESS KNITWEAR — DESIGNED WITH PREMIUM MATERIALS AND A RELAXED
@@ -492,27 +489,27 @@ export function App() {
         </p>
       </section>
 
-      {/* Grid 1 */}
-      <section ref={grid1Ref} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
+      {/* First 4-Column Grid */}
+      <section ref={firstGridRef} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {(expandAllGrid1
-            ? ITEMS.filter(matchesQuery)
-            : knitwearList.filter(matchesQuery)
-          ).map(renderProductGridCard)}
+          {(showAllFirst
+            ? CATALOG.filter(filterBySearch)
+            : firstItems.filter(filterBySearch)
+          ).map(renderGridProduct)}
         </div>
 
         <div className="mt-10 flex justify-center">
           <button
             type="button"
-            onClick={() => setExpandAllGrid1((prev) => !prev)}
+            onClick={() => setShowAllFirst((prev) => !prev)}
             className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
           >
-            {expandAllGrid1 ? 'SHOW LESS' : 'VIEW ALL'}
+            {showAllFirst ? 'SHOW LESS' : 'VIEW ALL'}
           </button>
         </div>
       </section>
 
-      {/* Editorial Banner 2 */}
+      {/* Banner 2 */}
       <section className="h-64 sm:h-72 w-full bg-white border-t border-b border-neutral-200 flex flex-col items-center justify-center text-center text-[#111111] px-4">
         <h2 className="text-sm sm:text-base font-bold uppercase tracking-[0.06em] mb-1.5">
           BREEZEWEAR 2.0
@@ -527,22 +524,22 @@ export function App() {
         </p>
       </section>
 
-      {/* Grid 2 */}
-      <section ref={grid2Ref} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
+      {/* Second 4-Column Grid */}
+      <section ref={secondGridRef} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {(expandAllGrid2
-            ? ITEMS.filter(matchesQuery)
-            : breezewearList.filter(matchesQuery)
-          ).map(renderProductGridCard)}
+          {(showAllSecond
+            ? CATALOG.filter(filterBySearch)
+            : secondItems.filter(filterBySearch)
+          ).map(renderGridProduct)}
         </div>
 
         <div className="mt-10 flex justify-center">
           <button
             type="button"
-            onClick={() => setExpandAllGrid2((prev) => !prev)}
+            onClick={() => setShowAllSecond((prev) => !prev)}
             className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
           >
-            {expandAllGrid2 ? 'SHOW LESS' : 'VIEW ALL'}
+            {showAllSecond ? 'SHOW LESS' : 'VIEW ALL'}
           </button>
         </div>
       </section>
@@ -550,12 +547,12 @@ export function App() {
       {/* Empty Banner Slot 3 */}
       <section className="h-56 sm:h-72 w-full bg-white border-t border-b border-neutral-200" />
 
-      {/* Carousel Section */}
+      {/* Slider Section */}
       <section className="px-4 sm:px-6 py-8 bg-white">
         <div className="mb-4">
           <button
             type="button"
-            onClick={() => setExpandAllGrid1(true)}
+            onClick={() => setShowAllFirst(true)}
             className="inline-flex items-center gap-2 text-xs text-[#111111] hover:opacity-65 cursor-pointer"
           >
             <span>View all</span>
@@ -564,7 +561,7 @@ export function App() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {orderedCarouselItems.filter(matchesQuery).map(renderCarouselSlideCard)}
+          {rotatedSlider.filter(filterBySearch).map(renderSliderProduct)}
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-4">
@@ -573,7 +570,7 @@ export function App() {
               className="h-full bg-[#333333] transition-all duration-300"
               style={{
                 width: '32%',
-                marginLeft: `${(slideIndex / Math.max(carouselList.length, 1)) * 68}%`,
+                marginLeft: `${(sliderPos / Math.max(sliderItems.length, 1)) * 68}%`,
               }}
             />
           </div>
@@ -582,8 +579,8 @@ export function App() {
             <button
               type="button"
               onClick={() =>
-                setSlideIndex((prev) =>
-                  prev === 0 ? carouselList.length - 1 : prev - 1
+                setSliderPos((prev) =>
+                  prev === 0 ? sliderItems.length - 1 : prev - 1
                 )
               }
               aria-label="Previous items"
@@ -594,7 +591,7 @@ export function App() {
             <button
               type="button"
               onClick={() =>
-                setSlideIndex((prev) => (prev + 1) % carouselList.length)
+                setSliderPos((prev) => (prev + 1) % sliderItems.length)
               }
               aria-label="Next items"
               className="w-7 h-7 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-black hover:border-neutral-400 cursor-pointer"
@@ -662,12 +659,12 @@ export function App() {
       </footer>
 
       {/* Product Modal */}
-      {activeItem && (
+      {modalItem && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 border border-neutral-200 relative">
             <button
               type="button"
-              onClick={() => setActiveItem(null)}
+              onClick={() => setModalItem(null)}
               aria-label="Close modal"
               className="absolute top-2.5 right-2.5 z-10 w-7 h-7 bg-white flex items-center justify-center border border-neutral-200 cursor-pointer"
             >
@@ -679,35 +676,35 @@ export function App() {
             <div className="p-6 flex flex-col justify-between bg-white">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.06em] mb-1.5">
-                  {activeItem.title}
+                  {modalItem.name}
                 </h3>
                 <div className="flex items-center gap-2 text-xs mb-3">
                   <span
                     className={
-                      activeItem.originalPrice ? 'text-[#C62828] font-medium' : ''
+                      modalItem.comparePrice ? 'text-[#C62828] font-medium' : ''
                     }
                   >
-                    {formatRp(activeItem.price)}
+                    {formatRupiah(modalItem.price)}
                   </span>
-                  {activeItem.originalPrice && (
+                  {modalItem.comparePrice && (
                     <span className="text-neutral-400 line-through">
-                      {formatRp(activeItem.originalPrice)}
+                      {formatRupiah(modalItem.comparePrice)}
                     </span>
                   )}
                 </div>
 
                 <p className="text-[10px] uppercase tracking-[0.14em] mb-1.5">
-                  COLOR: {activeItem.colors[modalColorIdx].name}
+                  COLOR: {modalItem.swatches[modalSwatch].label}
                 </p>
                 <div className="flex items-center gap-2 mb-4">
-                  {activeItem.colors.map((c, idx) => (
+                  {modalItem.swatches.map((sw, idx) => (
                     <button
                       type="button"
-                      key={c.name}
-                      onClick={() => setModalColorIdx(idx)}
-                      style={{ backgroundColor: c.hex }}
+                      key={sw.label}
+                      onClick={() => setModalSwatch(idx)}
+                      style={{ backgroundColor: sw.color }}
                       className={`w-4 h-4 rounded-full border cursor-pointer ${
-                        idx === modalColorIdx
+                        idx === modalSwatch
                           ? 'ring-1 ring-offset-2 ring-[#111111]'
                           : 'border-neutral-300'
                       }`}
@@ -719,7 +716,7 @@ export function App() {
                   SIZE
                 </p>
                 <div className="flex flex-wrap gap-1.5 mb-6">
-                  {activeItem.sizes.map((sz) => (
+                  {modalItem.sizes.map((sz) => (
                     <button
                       type="button"
                       key={sz}
@@ -738,21 +735,17 @@ export function App() {
 
               <button
                 type="button"
-                disabled={activeItem.soldOut}
+                disabled={modalItem.soldOut}
                 onClick={() =>
-                  handleAddToBag(
-                    activeItem,
-                    activeItem.colors[modalColorIdx],
-                    modalSize
-                  )
+                  addItemToBag(modalItem, modalItem.swatches[modalSwatch], modalSize)
                 }
                 className={`w-full py-3 text-[10px] font-bold uppercase tracking-[0.16em] ${
-                  activeItem.soldOut
+                  modalItem.soldOut
                     ? 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
                     : 'bg-[#111111] text-white hover:bg-neutral-800 cursor-pointer'
                 }`}
               >
-                {activeItem.soldOut ? 'SOLD OUT' : 'ADD TO BAG'}
+                {modalItem.soldOut ? 'SOLD OUT' : 'ADD TO BAG'}
               </button>
             </div>
           </div>
@@ -766,7 +759,7 @@ export function App() {
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
                 <span className="text-[11px] font-bold uppercase tracking-[0.16em]">
-                  BAG ({totalBagCount})
+                  BAG ({bagCount})
                 </span>
                 <button
                   type="button"
@@ -784,31 +777,31 @@ export function App() {
                 </p>
               ) : (
                 <div className="divide-y divide-neutral-200 max-h-[65vh] overflow-y-auto mt-2">
-                  {bag.map((entry) => (
-                    <div key={entry.id} className="py-3 flex gap-3">
+                  {bag.map((line) => (
+                    <div key={line.key} className="py-3 flex gap-3">
                       <div className="w-14 h-16 bg-[#F7F7F7] shrink-0" />
                       <div className="flex-1">
                         <p className="text-[11px] font-medium uppercase">
-                          {entry.item.title}
+                          {line.product.name}
                         </p>
                         <p className="text-[10px] text-neutral-500">
-                          {entry.color.name} / {entry.size}
+                          {line.swatch.label} / {line.size}
                         </p>
                         <p className="text-[11px] mt-1">
-                          {formatRp(entry.item.price * entry.qty)}
+                          {formatRupiah(line.product.price * line.quantity)}
                         </p>
                         <div className="flex items-center gap-2 mt-1.5">
                           <button
                             type="button"
-                            onClick={() => handleChangeQty(entry.id, -1)}
+                            onClick={() => updateBagQty(line.key, -1)}
                             className="w-5 h-5 border border-neutral-300 flex items-center justify-center cursor-pointer"
                           >
                             <Minus className="w-2.5 h-2.5" />
                           </button>
-                          <span className="text-[11px]">{entry.qty}</span>
+                          <span className="text-[11px]">{line.quantity}</span>
                           <button
                             type="button"
-                            onClick={() => handleChangeQty(entry.id, 1)}
+                            onClick={() => updateBagQty(line.key, 1)}
                             className="w-5 h-5 border border-neutral-300 flex items-center justify-center cursor-pointer"
                           >
                             <Plus className="w-2.5 h-2.5" />
@@ -825,11 +818,11 @@ export function App() {
               <div className="pt-4 border-t border-neutral-200">
                 <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] mb-3">
                   <span>SUBTOTAL</span>
-                  <span className="font-semibold">{formatRp(bagSubtotal)}</span>
+                  <span className="font-semibold">{formatRupiah(bagTotal)}</span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => alert(`Checkout: ${formatRp(bagSubtotal)}`)}
+                  onClick={() => alert(`Checkout: ${formatRupiah(bagTotal)}`)}
                   className="w-full bg-[#111111] text-white text-[10px] font-bold uppercase tracking-[0.18em] py-3 hover:bg-neutral-800 cursor-pointer"
                 >
                   CHECKOUT
