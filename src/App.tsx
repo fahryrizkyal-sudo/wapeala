@@ -351,7 +351,7 @@ export function App() {
     );
   };
 
-  const renderCarouselCard = (product: Product) => {
+ const renderCarouselCard = (product: Product) => {
     const idx = activeSwatches[product.id] ?? 0;
 
     return (
@@ -366,7 +366,7 @@ export function App() {
             </span>
           )}
         </div>
-
+...
         <button
           onClick={() => openModal(product, idx)}
           className="text-center text-[11px] text-[#111111] hover:underline cursor-pointer"
