@@ -1,808 +1,609 @@
-import { useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Menu,
-  Minus,
-  Plus,
-  Search,
-  ShoppingBag,
-  User,
-  X,
-} from 'lucide-react';
+import { useState, useRef } from 'react';
+import { X, Plus, Minus } from 'lucide-react';
 
-interface Swatch {
-  label: string;
-  color: string;
-}
-
-interface ProductItem {
+interface Product {
   id: string;
   name: string;
-  area: 'grid1' | 'grid2' | 'slider';
+  collection: 'nouveautes' | 'archives';
   price: number;
-  comparePrice?: number;
   soldOut?: boolean;
-  saveTag?: string;
   sizes: string[];
-  swatches: Swatch[];
 }
 
-interface BagLine {
+interface CartLine {
   key: string;
-  product: ProductItem;
-  swatch: Swatch;
+  product: Product;
   size: string;
-  quantity: number;
+  qty: number;
 }
 
-const CATALOG: ProductItem[] = [
+const SIZES = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+
+const PRODUCTS: Product[] = [
+  // Row 1 — Nouveautés
   {
-    id: 'layer-cake-long-sleeve',
-    name: 'LAYER CAKE LONG SLEEVE',
-    area: 'grid1',
-    price: 379000,
-    comparePrice: 799000,
+    id: 'dahlen-hoodie-cream',
+    name: 'HOODIE DAHLEN ART CLUB',
+    collection: 'nouveautes',
+    price: 165,
+    sizes: SIZES,
+  },
+  {
+    id: 'visionnaire-tee-obsidian',
+    name: 'T-SHIRT VISIONNAIRE® GALLERY',
+    collection: 'nouveautes',
+    price: 75,
+    sizes: SIZES,
+  },
+  {
+    id: 'cargo-pant-charcoal',
+    name: 'PANTALON CARGO STUDIO',
+    collection: 'nouveautes',
+    price: 195,
     soldOut: true,
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [
-      { label: 'Forest / Burgundy', color: '#233B2E' },
-      { label: 'Navy', color: '#19234A' },
-    ],
+    sizes: SIZES,
   },
   {
-    id: 'cable-knit-cotton-gg-half-zip',
-    name: 'CABLE-KNIT COTTON GG HALF-ZIP SWEATER',
-    area: 'grid1',
-    price: 379000,
-    comparePrice: 799000,
+    id: 'knit-sweater-rust',
+    name: 'PULL EN MAILLE DAHLEN',
+    collection: 'nouveautes',
+    price: 150,
+    sizes: SIZES,
+  },
+
+  // Row 2 — Archives / Collections
+  {
+    id: 'jacket-atelier-noir',
+    name: 'VESTE ATELIER NOIRE',
+    collection: 'archives',
+    price: 260,
     soldOut: true,
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [
-      { label: 'Espresso', color: '#3B2822' },
-      { label: 'Mahogany', color: '#6E2A25' },
-      { label: 'Cream', color: '#F3EFE6' },
-    ],
+    sizes: SIZES,
   },
   {
-    id: 'grand-prix-knitwear',
-    name: 'GRAND PRIX KNITWEAR',
-    area: 'grid1',
-    price: 429000,
-    comparePrice: 999000,
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [
-      { label: 'Off White / Green', color: '#111111' },
-      { label: 'White', color: '#F3F2EE' },
-    ],
+    id: 'crewneck-vellum',
+    name: 'SWEATSHIRT VELLUM ÉDITION',
+    collection: 'archives',
+    price: 140,
+    sizes: SIZES,
   },
   {
-    id: 'button-half-zip-knits',
-    name: 'BUTTON HALF ZIP KNITS',
-    area: 'grid1',
-    price: 449000,
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [
-      { label: 'Charcoal', color: '#4E5052' },
-      { label: 'Rust', color: '#7A382E' },
-      { label: 'Sand', color: '#EFE4C8' },
-    ],
+    id: 'cap-art-club',
+    name: 'CASQUETTE ART CLUB®',
+    collection: 'archives',
+    price: 55,
+    sizes: ['UNIQUE'],
   },
   {
-    id: 'cheetah-t-shirt-foaming',
-    name: 'CHEETAH T-SHIRT FOAMING',
-    area: 'grid2',
-    price: 199000,
-    comparePrice: 399000,
-    soldOut: true,
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [
-      { label: 'Black', color: '#141414' },
-      { label: 'White', color: '#F5F5F5' },
-    ],
-  },
-  {
-    id: 'henley-breezewear-longsleeve',
-    name: 'HENLEY BREEZEWEAR LONGSLEEVE',
-    area: 'grid2',
-    price: 199000,
-    comparePrice: 399000,
-    soldOut: true,
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [
-      { label: 'Black', color: '#111111' },
-      { label: 'Navy', color: '#1E2D5E' },
-      { label: 'Burgundy', color: '#6E2323' },
-      { label: 'Stone', color: '#8E8A84' },
-      { label: 'Ecru', color: '#EFECE6' },
-    ],
-  },
-  {
-    id: 'half-zip-breezewear-signore',
-    name: 'HALF ZIP BREEZEWEAR SIGNORE',
-    area: 'grid2',
-    price: 279000,
-    comparePrice: 499000,
-    soldOut: true,
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [
-      { label: 'Black', color: '#111111' },
-      { label: 'Brown', color: '#6B362E' },
-      { label: 'Cobalt', color: '#1E2F6B' },
-    ],
-  },
-  {
-    id: 'henley-shirt-breezewear-2-34',
-    name: 'HENLEY SHIRT BREEZEWEAR 2.0 - 3/4 SLEEVE - WHITE',
-    area: 'grid2',
-    price: 149000,
-    soldOut: true,
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [{ label: 'White', color: '#F6F5F0' }],
-  },
-  {
-    id: 'layer-cake-polo-knitwear',
-    name: 'Layer Cake Polo Knitwear',
-    area: 'slider',
-    price: 249000,
-    comparePrice: 449000,
-    saveTag: 'Save 200.000,00',
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [{ label: 'Black / Pink', color: '#181818' }],
-  },
-  {
-    id: 'overshirt-denim',
-    name: 'Overshirt Denim',
-    area: 'slider',
-    price: 249000,
-    comparePrice: 499000,
-    saveTag: 'Save 250.000,00',
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [{ label: 'Washed Black', color: '#19191B' }],
-  },
-  {
-    id: 'minimal-knitwear-half-zip',
-    name: 'Minimal Knitwear Half Zip',
-    area: 'slider',
-    price: 299000,
-    comparePrice: 699000,
-    saveTag: 'Save 400.000,00',
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [{ label: 'Brown', color: '#3A281E' }],
-  },
-  {
-    id: 'cotton-rich-half-zip-knitwear',
-    name: 'Cotton Rich Half Zip Knitwear',
-    area: 'slider',
-    price: 249000,
-    comparePrice: 699000,
-    saveTag: 'Save 450.000,00',
-    sizes: ['S', 'M', 'L', 'XL'],
-    swatches: [{ label: 'Olive', color: '#3E4B27' }],
+    id: 'denim-overshirt-raw',
+    name: 'SURCHEMISE DENIM BRUT',
+    collection: 'archives',
+    price: 210,
+    sizes: SIZES,
   },
 ];
 
-function formatRupiah(value: number) {
-  return (
-    'RP ' +
-    value.toLocaleString('id-ID', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-  );
-}
-
-function formatAmount(value: number) {
-  return value.toLocaleString('id-ID', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+function formatEuro(amount: number) {
+  return `${amount.toFixed(2).replace('.', ',')} €`;
 }
 
 export function App() {
-  const [swatchPick, setSwatchPick] = useState<Record<string, number>>({});
-  const [modalItem, setModalItem] = useState<ProductItem | null>(null);
-  const [modalSwatch, setModalSwatch] = useState(0);
-  const [modalSize, setModalSize] = useState('L');
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({
+    'dahlen-hoodie-cream': 'M',
+    'visionnaire-tee-obsidian': 'L',
+    'cargo-pant-charcoal': 'M',
+    'knit-sweater-rust': 'L',
+    'jacket-atelier-noir': 'M',
+    'crewneck-vellum': 'L',
+    'cap-art-club': 'UNIQUE',
+    'denim-overshirt-raw': 'L',
+  });
 
-  const [bag, setBag] = useState<BagLine[]>([]);
+  const [activeNav, setActiveNav] = useState<string>('NOUVEAUTÉS');
+  const [bag, setBag] = useState<CartLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchText, setSearchText] = useState('');
+  const [newsletterOpen, setNewsletterOpen] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const [previewProduct, setPreviewProduct] = useState<Product | null>(null);
 
-  const [showAllFirst, setShowAllFirst] = useState(false);
-  const [showAllSecond, setShowAllSecond] = useState(false);
-  const [sliderPos, setSliderPos] = useState(0);
+  const shopRef = useRef<HTMLElement | null>(null);
+  const collectionsRef = useRef<HTMLElement | null>(null);
+  const archivesRef = useRef<HTMLElement | null>(null);
 
-  const firstGridRef = useRef<HTMLElement | null>(null);
-  const secondGridRef = useRef<HTMLElement | null>(null);
+  const nouveautesItems = PRODUCTS.filter((p) => p.collection === 'nouveautes');
+  const archiveItems = PRODUCTS.filter((p) => p.collection === 'archives');
 
-  const firstItems = CATALOG.filter((p) => p.area === 'grid1');
-  const secondItems = CATALOG.filter((p) => p.area === 'grid2');
-  const sliderItems = CATALOG.filter((p) => p.area === 'slider');
-
-  const filterBySearch = (p: ProductItem) =>
-    !searchText.trim() || p.name.toLowerCase().includes(searchText.toLowerCase());
-
-  const openProductModal = (item: ProductItem, swatchIdx = 0) => {
-    setModalItem(item);
-    setModalSwatch(swatchIdx);
-    setModalSize(item.sizes.includes('L') ? 'L' : item.sizes[0]);
+  const handleSelectSize = (productId: string, size: string) => {
+    setSelectedSizes((prev) => ({ ...prev, [productId]: size }));
   };
 
-  const addItemToBag = (item: ProductItem, swatch: Swatch, size: string) => {
-    if (item.soldOut) return;
-    const key = `${item.id}-${swatch.label}-${size}`;
+  const handleAddToCart = (product: Product) => {
+    if (product.soldOut) return;
+    const size = selectedSizes[product.id] || product.sizes[0];
+    const key = `${product.id}-${size}`;
     setBag((prev) => {
-      const exists = prev.find((line) => line.key === key);
-      if (exists) {
-        return prev.map((line) =>
-          line.key === key ? { ...line, quantity: line.quantity + 1 } : line
+      const existing = prev.find((item) => item.key === key);
+      if (existing) {
+        return prev.map((item) =>
+          item.key === key ? { ...item, qty: item.qty + 1 } : item
         );
       }
-      return [...prev, { key, product: item, swatch, size, quantity: 1 }];
+      return [...prev, { key, product, size, qty: 1 }];
     });
-    setModalItem(null);
+    setPreviewProduct(null);
     setBagOpen(true);
   };
 
-  const updateBagQty = (key: string, delta: number) => {
+  const handleQtyChange = (key: string, delta: number) => {
     setBag((prev) =>
       prev
-        .map((line) =>
-          line.key === key ? { ...line, quantity: line.quantity + delta } : line
+        .map((item) =>
+          item.key === key ? { ...item, qty: item.qty + delta } : item
         )
-        .filter((line) => line.quantity > 0)
+        .filter((item) => item.qty > 0)
     );
   };
 
-  const bagCount = bag.reduce((total, line) => total + line.quantity, 0);
-  const bagTotal = bag.reduce(
-    (total, line) => total + line.product.price * line.quantity,
+  const bagCount = bag.reduce((sum, item) => sum + item.qty, 0);
+  const bagSubtotal = bag.reduce(
+    (sum, item) => sum + item.product.price * item.qty,
     0
   );
 
-  const renderGridProduct = (item: ProductItem) => {
-    const activeIdx = swatchPick[item.id] ?? 0;
-
-    return (
-      <div key={item.id} className="flex flex-col bg-white">
-        <div
-          onClick={() => openProductModal(item, activeIdx)}
-          className="relative aspect-square bg-[#F7F7F7] mb-2.5 cursor-pointer"
-        >
-          {item.soldOut && (
-            <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-[0.06em] text-[#222222]">
-              SOLD OUT
-            </span>
-          )}
-
-          {!item.soldOut && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                openProductModal(item, activeIdx);
-              }}
-              aria-label={`Quick add ${item.name}`}
-              className="absolute bottom-2 right-2 w-7 h-7 bg-white text-[#111111] flex items-center justify-center border border-neutral-200 hover:bg-[#111111] hover:text-white transition cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => openProductModal(item, activeIdx)}
-          className="text-left text-[10px] uppercase tracking-[0.05em] text-[#111111] font-medium hover:underline cursor-pointer"
-        >
-          {item.name}
-        </button>
-
-        <div className="flex items-center gap-1.5 mt-1 text-[10px] tracking-wide">
-          <span
-            className={
-              item.comparePrice ? 'text-[#C62828] font-medium' : 'text-[#111111]'
-            }
-          >
-            {formatRupiah(item.price)}
-          </span>
-          {item.comparePrice && (
-            <span className="text-neutral-400 line-through">
-              {formatRupiah(item.comparePrice)}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5 mt-2">
-          {item.swatches.map((sw, idx) => (
-            <button
-              type="button"
-              key={sw.label}
-              onClick={() =>
-                setSwatchPick((prev) => ({ ...prev, [item.id]: idx }))
-              }
-              title={sw.label}
-              style={{ backgroundColor: sw.color }}
-              className={`w-3 h-3 rounded-full border cursor-pointer ${
-                idx === activeIdx
-                  ? 'ring-1 ring-offset-1 ring-[#111111] border-[#111111]'
-                  : 'border-neutral-300'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-    );
+  const handleNavClick = (label: string) => {
+    setActiveNav(label);
+    if (label === 'NOUVEAUTÉS' || label === 'SHOP') {
+      shopRef.current?.scrollIntoView({ behavior: 'smooth' });
+    } else if (label === 'COLLECTIONS') {
+      collectionsRef.current?.scrollIntoView({ behavior: 'smooth' });
+    } else if (label === 'ARCHIVES') {
+      archivesRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
-  const renderSliderProduct = (item: ProductItem) => {
-    const activeIdx = swatchPick[item.id] ?? 0;
+  const renderProductCard = (product: Product) => {
+    const activeSize = selectedSizes[product.id] || product.sizes[0];
 
     return (
-      <div key={item.id} className="flex flex-col bg-white">
+      <article key={product.id} className="bg-[#ffffff] p-[20px] flex flex-col">
+        {/* Product Image Thumbnail (15px radius, flat, no border, no shadow) */}
         <div
-          onClick={() => openProductModal(item, activeIdx)}
-          className="relative aspect-square bg-[#F7F7F7] mb-2.5 cursor-pointer"
+          onClick={() => setPreviewProduct(product)}
+          className="relative aspect-square w-full rounded-[15px] bg-[#f4f4f2] overflow-hidden cursor-pointer flex items-center justify-center"
         >
-          {item.saveTag && (
-            <span className="absolute top-2.5 left-2.5 bg-[#141414] text-white text-[10px] px-2.5 py-1 rounded-full tracking-wide">
-              {item.saveTag}
+          {/* ÉPUISÉ Sold-Out Pill Badge */}
+          {product.soldOut && (
+            <span className="bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
+              ÉPUISÉ
             </span>
           )}
         </div>
 
+        {/* Product Name */}
         <button
           type="button"
-          onClick={() => openProductModal(item, activeIdx)}
-          className="text-center text-[11px] text-[#111111] hover:underline cursor-pointer"
+          onClick={() => setPreviewProduct(product)}
+          className="mt-4 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000] hover:underline cursor-pointer"
         >
-          {item.name}
+          {product.name}
         </button>
 
-        <div className="flex items-center justify-center gap-1.5 mt-1 text-[11px]">
-          <span className="text-[#C62828] font-medium">
-            {formatAmount(item.price)}
-          </span>
-          {item.comparePrice && (
-            <span className="text-neutral-400 line-through">
-              {formatAmount(item.comparePrice)}
-            </span>
-          )}
+        {/* Inline Size Selector */}
+        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-[5px]">
+          {product.sizes.map((size) => {
+            const isSelected = activeSize === size;
+            return (
+              <button
+                type="button"
+                key={size}
+                onClick={() => handleSelectSize(product.id, size)}
+                className={`text-[10px] font-medium uppercase tracking-[0.039em] cursor-pointer transition-colors ${
+                  isSelected
+                    ? 'text-[#000000] underline underline-offset-4'
+                    : 'text-[#888888] hover:text-[#000000] hover:underline hover:underline-offset-4'
+                }`}
+              >
+                {size}
+              </button>
+            );
+          })}
         </div>
-      </div>
-    );
-  };
 
-  const rotatedSlider =
-    sliderPos === 0
-      ? sliderItems
-      : [...sliderItems.slice(sliderPos), ...sliderItems.slice(0, sliderPos)];
+        {/* Price */}
+        <p className="mt-1.5 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000]">
+          {formatEuro(product.price)}
+        </p>
 
-  return (
-    <div className="min-h-screen bg-white text-[#111111] rounded-none">
-      {/* Top Bar */}
-      <div className="bg-black text-white text-[10px] tracking-[0.22em] uppercase py-2 overflow-hidden">
-        <div className="animate-marquee">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className="mx-8 whitespace-nowrap">
-              {i % 2 === 0 ? 'FREE SHIPPING' : 'SIGNORE ARCHIVE'}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-neutral-200">
-        <div className="px-4 sm:px-6 h-12 flex items-center justify-between">
+        {/* Subtle Quick-Add Pill Action */}
+        <div className="mt-3 flex justify-center">
           <button
             type="button"
-            onClick={() =>
-              firstGridRef.current?.scrollIntoView({ behavior: 'smooth' })
-            }
-            aria-label="Menu"
-            className="p-1 hover:opacity-60 cursor-pointer"
+            disabled={product.soldOut}
+            onClick={() => handleAddToCart(product)}
+            className={`rounded-[50px] px-[20px] py-[8px] text-[11px] font-medium uppercase tracking-[0.058em] transition-colors ${
+              product.soldOut
+                ? 'border border-[#888888] text-[#888888] cursor-not-allowed'
+                : 'border border-[#000000] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] cursor-pointer'
+            }`}
           >
-            <Menu className="w-4 h-4 stroke-[1.5]" />
+            {product.soldOut ? 'ÉPUISÉ' : 'AJOUTER'}
           </button>
+        </div>
+      </article>
+    );
+  };
 
+  return (
+    <div className="min-h-screen bg-[#ffffff] text-[#000000] flex flex-col">
+      {/* 1. Announcement Marquee Bar */}
+      <div className="w-full bg-[#000000] text-[#ffffff] py-[2px] overflow-hidden">
+        <div className="animate-marquee">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <span
+              key={i}
+              className="mx-10 text-[12px] font-medium uppercase tracking-[0.023em] whitespace-nowrap"
+            >
+              {i % 2 === 0
+                ? 'LIVRAISON OFFERTE EN FRANCE DÈS 150€'
+                : 'VISIONNAIRE® — COLLECTION DAHLEN ART CLUB DISPONIBLE'}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Main Navigation Header */}
+      <header className="sticky top-0 z-30 w-full bg-[#ffffff] border-b border-[#000000]">
+        <div className="max-w-[1400px] mx-auto px-6 h-14 flex items-center justify-between">
+          {/* Brand Logo */}
           <a
             href="#"
-            onClick={() => {
-              setSearchText('');
-              setShowAllFirst(false);
-              setShowAllSecond(false);
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="font-serif text-lg sm:text-xl tracking-[0.14em] uppercase font-normal"
+            className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]"
           >
-            SIGNORE
+            VISIONNAIRE®
           </a>
 
-          <div className="flex items-center gap-3.5">
+          {/* Flat Horizontal Nav Links */}
+          <nav className="hidden md:flex items-center gap-[25px]">
+            {['NOUVEAUTÉS', 'SHOP', 'COLLECTIONS', 'ARCHIVES'].map((label) => (
+              <button
+                type="button"
+                key={label}
+                onClick={() => handleNavClick(label)}
+                className={`text-[14px] font-medium uppercase tracking-[0.058em] rounded-[40px] py-1 cursor-pointer transition-opacity ${
+                  activeNav === label
+                    ? 'text-[#000000] underline underline-offset-4'
+                    : 'text-[#000000] hover:opacity-60'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Right Actions: Newsletter + Cart */}
+          <div className="flex items-center gap-5">
             <button
               type="button"
-              onClick={() =>
-                secondGridRef.current?.scrollIntoView({ behavior: 'smooth' })
-              }
-              aria-label="Account"
-              className="p-1 hover:opacity-60 cursor-pointer"
+              onClick={() => {
+                setNewsletterSubmitted(false);
+                setNewsletterOpen(true);
+              }}
+              className="hidden sm:inline-block text-[12px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:underline cursor-pointer"
             >
-              <User className="w-4 h-4 stroke-[1.5]" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setSearchOpen((prev) => !prev)}
-              aria-label="Search"
-              className="p-1 hover:opacity-60 cursor-pointer"
-            >
-              <Search className="w-4 h-4 stroke-[1.5]" />
+              CLUB®
             </button>
             <button
               type="button"
               onClick={() => setBagOpen(true)}
-              aria-label="Bag"
-              className="relative p-1 hover:opacity-60 cursor-pointer"
+              className="text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
-              {bagCount > 0 && (
-                <span className="text-[9px] font-semibold ml-0.5">
-                  {bagCount}
-                </span>
-              )}
+              PANIER ({bagCount})
             </button>
           </div>
         </div>
-
-        {searchOpen && (
-          <div className="border-t border-neutral-200 px-4 sm:px-6 py-2.5 bg-white flex items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-neutral-400" />
-            <input
-              type="text"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search products..."
-              className="w-full text-xs focus:outline-none bg-white"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                setSearchText('');
-                setSearchOpen(false);
-              }}
-              className="text-[10px] uppercase tracking-wider text-neutral-500 cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-        )}
       </header>
 
-      {/* Empty Hero Slot */}
-      <section className="h-[62vh] min-h-[340px] w-full bg-white border-b border-neutral-200" />
-
-      {/* Banner 1 */}
-      <section className="h-[42vh] min-h-[250px] w-full bg-white border-b border-neutral-200 flex items-end p-4 sm:p-6">
-        <p className="max-w-xl text-[#111111] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
-          TIMELESS KNITWEAR — DESIGNED WITH PREMIUM MATERIALS AND A RELAXED
-          SILHOUETTE FOR A SOPHISTICATED EVERYDAY LOOK.
-        </p>
-      </section>
-
-      {/* First 4-Column Grid */}
-      <section ref={firstGridRef} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {(showAllFirst
-            ? CATALOG.filter(filterBySearch)
-            : firstItems.filter(filterBySearch)
-          ).map(renderGridProduct)}
+      {/* 3. Split Editorial Hero (50/50 Hard Split) */}
+      <section className="w-full grid grid-cols-1 md:grid-cols-2 min-h-[72vh] border-b border-[#000000]">
+        {/* Left Half: Empty Lifestyle Photograph Slot */}
+        <div className="bg-[#ededeb] min-h-[360px] flex items-center justify-center border-b md:border-b-0 md:border-r border-[#000000]">
+          <span className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
+            VISUEL ÉDITORIAL
+          </span>
         </div>
 
-        <div className="mt-10 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowAllFirst((prev) => !prev)}
-            className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
-          >
-            {showAllFirst ? 'SHOW LESS' : 'VIEW ALL'}
-          </button>
+        {/* Right Half: Solid Vellum Cream (#f7f5e8) Panel */}
+        <div className="relative bg-[#f7f5e8] min-h-[360px] flex flex-col items-center justify-center p-8 text-center">
+          <p className="text-[21px] font-medium uppercase tracking-[0.016em] text-[#000000] leading-[1.2]">
+            VISIONNAIRE®
+          </p>
+          <h1 className="mt-1 text-[45px] font-bold uppercase tracking-[0.016em] text-[#b94e3a] leading-[1.15]">
+            DAHLEN
+          </h1>
+          <p className="mt-1 text-[12px] font-medium uppercase tracking-[0.08em] text-[#000000]">
+            ART CLUB
+          </p>
+
+          {/* VOIR Pill Button (Ghost Variant, 50px radius) */}
+          <div className="mt-8 md:absolute md:bottom-8 md:left-8 md:mt-0">
+            <button
+              type="button"
+              onClick={() =>
+                shopRef.current?.scrollIntoView({ behavior: 'smooth' })
+              }
+              className="rounded-[50px] border border-[#000000] bg-transparent px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors cursor-pointer"
+            >
+              VOIR
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* Banner 2 */}
-      <section className="h-64 sm:h-72 w-full bg-white border-t border-b border-neutral-200 flex flex-col items-center justify-center text-center text-[#111111] px-4">
-        <h2 className="text-sm sm:text-base font-bold uppercase tracking-[0.06em] mb-1.5">
-          BREEZEWEAR 2.0
+      {/* 4. Product Grid Row 1 (NOUVEAUTÉS) */}
+      <section
+        ref={shopRef}
+        className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-[35px] pb-[35px]"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[30px]">
+          {nouveautesItems.map(renderProductCard)}
+        </div>
+      </section>
+
+      {/* 5. Collection Banner (Full-Width Vellum Cream Band) */}
+      <section
+        ref={collectionsRef}
+        className="w-full bg-[#f7f5e8] py-14 px-6 border-t border-b border-[#000000] flex flex-col items-center justify-center text-center"
+      >
+        <h2 className="text-[24px] sm:text-[33px] font-bold uppercase tracking-[0.053em] text-[#000000] leading-[1.15]">
+          COLLECTION ARCHIVES — ÉDITION LIMITÉE
         </h2>
-        <p className="text-xs sm:text-[13px] font-medium mb-2">
-          Represents a new standard of comfort.
-        </p>
-        <p className="text-xs sm:text-[13px] max-w-md leading-relaxed text-[#222222]">
-          With a refined 210 GSM, this fabric feels lighter against the skin
-          while delivering the premium drape and timeless look Signore stands
-          for.
-        </p>
-      </section>
-
-      {/* Second 4-Column Grid */}
-      <section ref={secondGridRef} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {(showAllSecond
-            ? CATALOG.filter(filterBySearch)
-            : secondItems.filter(filterBySearch)
-          ).map(renderGridProduct)}
-        </div>
-
-        <div className="mt-10 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowAllSecond((prev) => !prev)}
-            className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
-          >
-            {showAllSecond ? 'SHOW LESS' : 'VIEW ALL'}
-          </button>
-        </div>
-      </section>
-
-      {/* Empty Banner Slot 3 */}
-      <section className="h-56 sm:h-72 w-full bg-white border-t border-b border-neutral-200" />
-
-      {/* Slider Section */}
-      <section className="px-4 sm:px-6 py-8 bg-white">
-        <div className="mb-4">
-          <button
-            type="button"
-            onClick={() => setShowAllFirst(true)}
-            className="inline-flex items-center gap-2 text-xs text-[#111111] hover:opacity-65 cursor-pointer"
-          >
-            <span>View all</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {rotatedSlider.filter(filterBySearch).map(renderSliderProduct)}
-        </div>
-
-        <div className="mt-6 flex items-center justify-between gap-4">
-          <div className="flex-1 h-[3px] bg-neutral-200 overflow-hidden">
-            <div
-              className="h-full bg-[#333333] transition-all duration-300"
-              style={{
-                width: '32%',
-                marginLeft: `${(sliderPos / Math.max(sliderItems.length, 1)) * 68}%`,
-              }}
-            />
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                setSliderPos((prev) =>
-                  prev === 0 ? sliderItems.length - 1 : prev - 1
-                )
-              }
-              aria-label="Previous items"
-              className="w-7 h-7 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-black hover:border-neutral-400 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setSliderPos((prev) => (prev + 1) % sliderItems.length)
-              }
-              aria-label="Next items"
-              className="w-7 h-7 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-black hover:border-neutral-400 cursor-pointer"
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Shipping & Order Confirmation */}
-      <section className="px-4 sm:px-6 pt-8 pb-10 text-xs leading-relaxed text-[#222222] max-w-2xl space-y-4 bg-white">
-        <p className="font-bold uppercase tracking-[0.03em] text-[#111111]">
-          SHIPPING &amp; ORDER CONFIRMATION
-        </p>
-        <p>
-          Begitu pesanan kamu berhasil dilakukan, kamu akan langsung menerima
-          email konfirmasi. Tim kami akan segera memproses pesananmu agar bisa
-          dikirim secepat mungkin.
-        </p>
-        <p>
-          Kamu juga akan menerima email berisi <strong>nomor resi (tracking)</strong>{' '}
-          agar bisa memantau status pengiriman secara real-time.
-        </p>
-        <p>
-          Untuk pengiriman di seluruh Indonesia, estimasi waktu pengiriman akan
-          mengikuti lokasi dan jasa ekspedisi yang dipilih saat checkout.
-        </p>
-        <p>
-          Jika dalam waktu yang wajar kamu belum menerima paketmu, silakan hubungi
-          kami dengan mencantumkan nomor pesanan agar kami bisa bantu cek dan
-          cari solusinya secepat mungkin.
-        </p>
-        <p className="italic text-[#333333] pt-1">
-          During the launch of collections, due to the high demand concentrated
-          in a few days, it is possible that deliveries may be delayed.
-        </p>
-      </section>
-
-      {/* Footer */}
-      <footer className="px-4 sm:px-6 pb-8 pt-2 bg-white">
-        <a
-          href="#"
-          aria-label="Instagram"
-          className="inline-block text-[#111111] hover:opacity-60"
+        <button
+          type="button"
+          onClick={() =>
+            archivesRef.current?.scrollIntoView({ behavior: 'smooth' })
+          }
+          className="mt-6 rounded-[50px] bg-[#000000] text-[#ffffff] px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] hover:bg-[#231f20] transition-colors cursor-pointer"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            className="w-5 h-5"
+          VOIR
+        </button>
+      </section>
+
+      {/* 6. Product Grid Row 2 (ARCHIVES) */}
+      <section
+        ref={archivesRef}
+        className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-[35px] pb-[35px]"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[30px]">
+          {archiveItems.map(renderProductCard)}
+        </div>
+      </section>
+
+      {/* 7. Vellum Cream Newsletter Module */}
+      <section className="w-full bg-[#f7f5e8] border-t border-[#000000] py-12 px-6">
+        <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <p className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#b94e3a]">
+              VISIONNAIRE CLUB®
+            </p>
+            <p className="mt-1 text-[18px] font-medium uppercase tracking-[0.028em] text-[#000000]">
+              ABONNEZ-VOUS À NOTRE NEWSLETTER
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setNewsletterSubmitted(false);
+              setNewsletterOpen(true);
+            }}
+            className="rounded-[50px] border border-[#000000] px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors cursor-pointer"
           >
-            <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-            <circle cx="12" cy="12" r="4" />
-            <circle
-              cx="17.5"
-              cy="6.5"
-              r="1"
-              fill="currentColor"
-              stroke="none"
-            />
-          </svg>
-        </a>
+            S&apos;INSCRIRE
+          </button>
+        </div>
+      </section>
+
+      {/* 8. Cookie Consent Bar (Full-Width Black Strip) */}
+      <footer className="mt-auto w-full bg-[#000000] text-[#ffffff] px-6 py-3">
+        <p className="max-w-[1400px] mx-auto text-[11px] font-medium uppercase tracking-[0.033em] text-left">
+          EN POURSUIVANT VOTRE NAVIGATION SUR CE SITE, VOUS ACCEPTEZ L&apos;UTILISATION DE COOKIES AFIN D&apos;AMÉLIORER VOTRE EXPÉRIENCE.
+        </p>
       </footer>
 
-      {/* Product Modal */}
-      {modalItem && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 border border-neutral-200 relative">
+      {/* Product Quick View Modal (Flat Bone White, 1px Obsidian Border, No Shadow) */}
+      {previewProduct && (
+        <div className="fixed inset-0 z-50 bg-[#000000]/40 flex items-center justify-center p-4">
+          <div className="bg-[#ffffff] border border-[#000000] w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 relative">
             <button
               type="button"
-              onClick={() => setModalItem(null)}
-              aria-label="Close modal"
-              className="absolute top-2.5 right-2.5 z-10 w-7 h-7 bg-white flex items-center justify-center border border-neutral-200 cursor-pointer"
+              onClick={() => setPreviewProduct(null)}
+              aria-label="Fermer"
+              className="absolute top-3 right-3 z-10 w-8 h-8 rounded-[50px] border border-[#000000] bg-[#ffffff] flex items-center justify-center text-[#000000] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
 
-            <div className="aspect-square bg-[#F7F7F7]" />
-
-            <div className="p-6 flex flex-col justify-between bg-white">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-[0.06em] mb-1.5">
-                  {modalItem.name}
-                </h3>
-                <div className="flex items-center gap-2 text-xs mb-3">
-                  <span
-                    className={
-                      modalItem.comparePrice ? 'text-[#C62828] font-medium' : ''
-                    }
-                  >
-                    {formatRupiah(modalItem.price)}
+            <div className="p-[20px] flex items-center justify-center">
+              <div className="aspect-square w-full rounded-[15px] bg-[#f4f4f2] flex items-center justify-center">
+                {previewProduct.soldOut && (
+                  <span className="bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
+                    ÉPUISÉ
                   </span>
-                  {modalItem.comparePrice && (
-                    <span className="text-neutral-400 line-through">
-                      {formatRupiah(modalItem.comparePrice)}
-                    </span>
-                  )}
-                </div>
+                )}
+              </div>
+            </div>
 
-                <p className="text-[10px] uppercase tracking-[0.14em] mb-1.5">
-                  COLOR: {modalItem.swatches[modalSwatch].label}
+            <div className="p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-[#000000]">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
+                  VISIONNAIRE®
                 </p>
-                <div className="flex items-center gap-2 mb-4">
-                  {modalItem.swatches.map((sw, idx) => (
-                    <button
-                      type="button"
-                      key={sw.label}
-                      onClick={() => setModalSwatch(idx)}
-                      style={{ backgroundColor: sw.color }}
-                      className={`w-4 h-4 rounded-full border cursor-pointer ${
-                        idx === modalSwatch
-                          ? 'ring-1 ring-offset-2 ring-[#111111]'
-                          : 'border-neutral-300'
-                      }`}
-                    />
-                  ))}
-                </div>
+                <h3 className="mt-1 text-[18px] font-bold uppercase tracking-[0.028em] text-[#000000]">
+                  {previewProduct.name}
+                </h3>
+                <p className="mt-2 text-[14px] font-medium uppercase tracking-[0.04em] text-[#231f20]">
+                  {formatEuro(previewProduct.price)}
+                </p>
 
-                <p className="text-[10px] uppercase tracking-[0.14em] mb-1.5">
-                  SIZE
+                <p className="mt-6 text-[10px] font-medium uppercase tracking-[0.10em] text-[#000000]">
+                  TAILLE
                 </p>
-                <div className="flex flex-wrap gap-1.5 mb-6">
-                  {modalItem.sizes.map((sz) => (
-                    <button
-                      type="button"
-                      key={sz}
-                      onClick={() => setModalSize(sz)}
-                      className={`px-3 py-1.5 text-[10px] uppercase border cursor-pointer ${
-                        modalSize === sz
-                          ? 'bg-[#111111] text-white border-[#111111]'
-                          : 'border-neutral-300 text-[#111111]'
-                      }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
+                <div className="mt-2 flex flex-wrap gap-[5px]">
+                  {previewProduct.sizes.map((size) => {
+                    const active =
+                      (selectedSizes[previewProduct.id] ||
+                        previewProduct.sizes[0]) === size;
+                    return (
+                      <button
+                        type="button"
+                        key={size}
+                        onClick={() => handleSelectSize(previewProduct.id, size)}
+                        className={`px-3 py-1 text-[10px] font-medium uppercase tracking-[0.039em] cursor-pointer ${
+                          active
+                            ? 'text-[#000000] underline underline-offset-4'
+                            : 'text-[#888888] hover:text-[#000000]'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <button
                 type="button"
-                disabled={modalItem.soldOut}
-                onClick={() =>
-                  addItemToBag(modalItem, modalItem.swatches[modalSwatch], modalSize)
-                }
-                className={`w-full py-3 text-[10px] font-bold uppercase tracking-[0.16em] ${
-                  modalItem.soldOut
-                    ? 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
-                    : 'bg-[#111111] text-white hover:bg-neutral-800 cursor-pointer'
+                disabled={previewProduct.soldOut}
+                onClick={() => handleAddToCart(previewProduct)}
+                className={`mt-8 w-full rounded-[50px] px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] ${
+                  previewProduct.soldOut
+                    ? 'border border-[#888888] text-[#888888] cursor-not-allowed'
+                    : 'bg-[#000000] text-[#ffffff] hover:bg-[#231f20] cursor-pointer'
                 }`}
               >
-                {modalItem.soldOut ? 'SOLD OUT' : 'ADD TO BAG'}
+                {previewProduct.soldOut ? 'ÉPUISÉ' : 'AJOUTER AU PANIER'}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Bag Drawer */}
+      {/* Newsletter Modal (Exact Style Reference Specs) */}
+      {newsletterOpen && (
+        <div className="fixed inset-0 z-50 bg-[#000000]/40 flex items-center justify-center p-4">
+          <div className="bg-[#ffffff] w-full max-w-md border border-[#000000]">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-[#000000] flex items-center justify-between">
+              <span className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#b94e3a]">
+                VISIONNAIRE CLUB®
+              </span>
+              <button
+                type="button"
+                onClick={() => setNewsletterOpen(false)}
+                aria-label="Fermer"
+                className="text-[14px] text-[#000000] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-6">
+              <h3 className="text-[18px] font-medium uppercase tracking-[0.028em] text-[#000000]">
+                ABONNEZ-VOUS À NOTRE NEWSLETTER
+              </h3>
+
+              {newsletterSubmitted ? (
+                <p className="mt-4 text-[12px] font-medium uppercase tracking-[0.047em] text-[#231f20]">
+                  MERCI POUR VOTRE INSCRIPTION AU VISIONNAIRE CLUB®.
+                </p>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (newsletterEmail.trim()) setNewsletterSubmitted(true);
+                  }}
+                  className="mt-6 flex items-center justify-between border-b border-[#000000] pb-2"
+                >
+                  <input
+                    type="email"
+                    required
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    placeholder="VOTRE ADRESSE E-MAIL"
+                    className="w-full bg-transparent px-[15px] text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000] placeholder:text-[#888888] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000] hover:underline cursor-pointer shrink-0"
+                  >
+                    VALIDER
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cart Drawer (Flat Bone White, 1px Obsidian Border) */}
       {bagOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex justify-end">
-          <div className="bg-white w-full max-w-sm h-full flex flex-col justify-between p-5 border-l border-neutral-200">
+        <div className="fixed inset-0 z-50 bg-[#000000]/40 flex justify-end">
+          <div className="bg-[#ffffff] w-full max-w-sm h-full border-l border-[#000000] flex flex-col justify-between p-6">
             <div>
-              <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em]">
-                  BAG ({bagCount})
+              <div className="flex items-center justify-between pb-4 border-b border-[#000000]">
+                <span className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]">
+                  PANIER ({bagCount})
                 </span>
                 <button
                   type="button"
                   onClick={() => setBagOpen(false)}
-                  aria-label="Close bag"
-                  className="p-1 cursor-pointer"
+                  aria-label="Fermer le panier"
+                  className="text-[#000000] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {bag.length === 0 ? (
-                <p className="text-xs text-neutral-500 py-14 text-center">
-                  Your bag is empty.
+                <p className="py-16 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#888888]">
+                  VOTRE PANIER EST VIDE.
                 </p>
               ) : (
-                <div className="divide-y divide-neutral-200 max-h-[65vh] overflow-y-auto mt-2">
+                <div className="divide-y divide-[#000000] max-h-[65vh] overflow-y-auto">
                   {bag.map((line) => (
-                    <div key={line.key} className="py-3 flex gap-3">
-                      <div className="w-14 h-16 bg-[#F7F7F7] shrink-0" />
+                    <div key={line.key} className="py-4 flex gap-4">
+                      <div className="w-16 h-16 rounded-[15px] bg-[#f4f4f2] shrink-0" />
                       <div className="flex-1">
-                        <p className="text-[11px] font-medium uppercase">
+                        <p className="text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000]">
                           {line.product.name}
                         </p>
-                        <p className="text-[10px] text-neutral-500">
-                          {line.swatch.label} / {line.size}
+                        <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.039em] text-[#888888]">
+                          TAILLE : {line.size}
                         </p>
-                        <p className="text-[11px] mt-1">
-                          {formatRupiah(line.product.price * line.quantity)}
+                        <p className="mt-1 text-[12px] font-medium uppercase text-[#000000]">
+                          {formatEuro(line.product.price * line.qty)}
                         </p>
-                        <div className="flex items-center gap-2 mt-1.5">
+                        <div className="mt-2 flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => updateBagQty(line.key, -1)}
-                            className="w-5 h-5 border border-neutral-300 flex items-center justify-center cursor-pointer"
+                            onClick={() => handleQtyChange(line.key, -1)}
+                            className="w-6 h-6 rounded-[50px] border border-[#000000] flex items-center justify-center cursor-pointer"
                           >
                             <Minus className="w-2.5 h-2.5" />
                           </button>
-                          <span className="text-[11px]">{line.quantity}</span>
+                          <span className="text-[12px] font-medium">
+                            {line.qty}
+                          </span>
                           <button
                             type="button"
-                            onClick={() => updateBagQty(line.key, 1)}
-                            className="w-5 h-5 border border-neutral-300 flex items-center justify-center cursor-pointer"
+                            onClick={() => handleQtyChange(line.key, 1)}
+                            className="w-6 h-6 rounded-[50px] border border-[#000000] flex items-center justify-center cursor-pointer"
                           >
                             <Plus className="w-2.5 h-2.5" />
                           </button>
@@ -815,17 +616,19 @@ export function App() {
             </div>
 
             {bag.length > 0 && (
-              <div className="pt-4 border-t border-neutral-200">
-                <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] mb-3">
-                  <span>SUBTOTAL</span>
-                  <span className="font-semibold">{formatRupiah(bagTotal)}</span>
+              <div className="pt-4 border-t border-[#000000]">
+                <div className="flex justify-between text-[12px] font-medium uppercase tracking-[0.047em] mb-4">
+                  <span>TOTAL</span>
+                  <span>{formatEuro(bagSubtotal)}</span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => alert(`Checkout: ${formatRupiah(bagTotal)}`)}
-                  className="w-full bg-[#111111] text-white text-[10px] font-bold uppercase tracking-[0.18em] py-3 hover:bg-neutral-800 cursor-pointer"
+                  onClick={() =>
+                    alert(`COMMANDE VALIDÉE : ${formatEuro(bagSubtotal)}`)
+                  }
+                  className="w-full rounded-[50px] bg-[#000000] text-[#ffffff] px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] hover:bg-[#231f20] cursor-pointer"
                 >
-                  CHECKOUT
+                  COMMANDER
                 </button>
               </div>
             )}
