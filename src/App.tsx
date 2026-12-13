@@ -10,7 +10,6 @@ import {
   ChevronDown,
   LayoutGrid,
   Columns2,
-  Instagram,
 } from 'lucide-react';
 
 interface Variant {
@@ -885,15 +884,25 @@ export function App() {
           During the launch of collections, due to the high demand concentrated
           in a few days, it is possible that deliveries may be delayed.
         </p>
-        <div className="pt-2">
-          <a
-            href="#catalog-section"
-            aria-label="Instagram"
-            className="inline-block text-[#111111] hover:opacity-60"
-          >
-            <Instagram className="w-4 h-4" />
-          </a>
-        </div>
+    <div className="pt-2">
+  <a
+    href="#catalog-section"
+    aria-label="Instagram"
+    className="inline-block text-[#111111] hover:opacity-60"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      className="w-4 h-4"
+    >
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  </a>
+</div>
       </section>
 
       {/* Footer */}
