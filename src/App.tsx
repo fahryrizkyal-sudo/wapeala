@@ -51,18 +51,8 @@ const PRODUCTS: Product[] = [
     description:
       'Striped long sleeve knit polo with contrast collar and ribbed cuffs.',
     variants: [
-      {
-        colorName: 'Forest / Burgundy Stripe',
-        colorHex: '#233B2E',
-        image:
-          'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Midnight Navy',
-        colorHex: '#19234A',
-        image:
-          'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Forest / Burgundy Stripe', colorHex: '#233B2E', image: '' },
+      { colorName: 'Midnight Navy', colorHex: '#19234A', image: '' },
     ],
   },
   {
@@ -76,24 +66,9 @@ const PRODUCTS: Product[] = [
     description:
       'Textured cable-knit cotton sweater with half-zip collar and clean boxy cut.',
     variants: [
-      {
-        colorName: 'Dark Espresso',
-        colorHex: '#3B2822',
-        image:
-          'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Mahogany',
-        colorHex: '#6E2A25',
-        image:
-          'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Cream',
-        colorHex: '#F3EFE6',
-        image:
-          'https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Dark Espresso', colorHex: '#3B2822', image: '' },
+      { colorName: 'Mahogany', colorHex: '#6E2A25', image: '' },
+      { colorName: 'Cream', colorHex: '#F3EFE6', image: '' },
     ],
   },
   {
@@ -106,18 +81,8 @@ const PRODUCTS: Product[] = [
     description:
       'Statement knit zip cardigan with racing stripe sleeve detail and script motif.',
     variants: [
-      {
-        colorName: 'Off White / Racing Green',
-        colorHex: '#111111',
-        image:
-          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Bone White',
-        colorHex: '#F2F0E8',
-        image:
-          'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Off White / Racing Green', colorHex: '#111111', image: '' },
+      { colorName: 'Bone White', colorHex: '#F2F0E8', image: '' },
     ],
   },
   {
@@ -129,24 +94,9 @@ const PRODUCTS: Product[] = [
     description:
       'Ribbed knit pullover with zip collar, leather pull tab, and relaxed drape.',
     variants: [
-      {
-        colorName: 'Charcoal Grey',
-        colorHex: '#4E5052',
-        image:
-          'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Rust Brown',
-        colorHex: '#7A382E',
-        image:
-          'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Soft Sand',
-        colorHex: '#EFE4C8',
-        image:
-          'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Charcoal Grey', colorHex: '#4E5052', image: '' },
+      { colorName: 'Rust Brown', colorHex: '#7A382E', image: '' },
+      { colorName: 'Soft Sand', colorHex: '#EFE4C8', image: '' },
     ],
   },
 
@@ -162,18 +112,8 @@ const PRODUCTS: Product[] = [
     description:
       '210 GSM Breezewear tee featuring graphic print and relaxed boxy fit.',
     variants: [
-      {
-        colorName: 'Washed Black',
-        colorHex: '#141414',
-        image:
-          'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'White',
-        colorHex: '#F5F5F5',
-        image:
-          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Washed Black', colorHex: '#141414', image: '' },
+      { colorName: 'White', colorHex: '#F5F5F5', image: '' },
     ],
   },
   {
@@ -187,36 +127,11 @@ const PRODUCTS: Product[] = [
     description:
       'Longsleeve henley crafted from lightweight breathable 210 GSM jersey.',
     variants: [
-      {
-        colorName: 'Black',
-        colorHex: '#111111',
-        image:
-          'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Navy',
-        colorHex: '#1E2D5E',
-        image:
-          'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Burgundy',
-        colorHex: '#6E2323',
-        image:
-          'https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Stone',
-        colorHex: '#8E8A84',
-        image:
-          'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Ecru',
-        colorHex: '#EFECE6',
-        image:
-          'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Black', colorHex: '#111111', image: '' },
+      { colorName: 'Navy', colorHex: '#1E2D5E', image: '' },
+      { colorName: 'Burgundy', colorHex: '#6E2323', image: '' },
+      { colorName: 'Stone', colorHex: '#8E8A84', image: '' },
+      { colorName: 'Ecru', colorHex: '#EFECE6', image: '' },
     ],
   },
   {
@@ -230,24 +145,9 @@ const PRODUCTS: Product[] = [
     description:
       'Minimalist half-zip longsleeve pullover with subtle chest emblem.',
     variants: [
-      {
-        colorName: 'Black',
-        colorHex: '#111111',
-        image:
-          'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Brown',
-        colorHex: '#6B362E',
-        image:
-          'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Cobalt',
-        colorHex: '#1E2F6B',
-        image:
-          'https://images.unsplash.com/photo-1548126032-079a0fb0099d?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Black', colorHex: '#111111', image: '' },
+      { colorName: 'Brown', colorHex: '#6B362E', image: '' },
+      { colorName: 'Cobalt', colorHex: '#1E2F6B', image: '' },
     ],
   },
   {
@@ -260,12 +160,7 @@ const PRODUCTS: Product[] = [
     description:
       '3/4 sleeve button henley in clean off-white Breezewear 2.0 fabric.',
     variants: [
-      {
-        colorName: 'White',
-        colorHex: '#F6F5F0',
-        image:
-          'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'White', colorHex: '#F6F5F0', image: '' },
     ],
   },
 
@@ -281,12 +176,7 @@ const PRODUCTS: Product[] = [
     description:
       'Short-sleeve knit polo with black and pastel pink horizontal stripes.',
     variants: [
-      {
-        colorName: 'Black / Pink Stripe',
-        colorHex: '#181818',
-        image:
-          'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Black / Pink Stripe', colorHex: '#181818', image: '' },
     ],
   },
   {
@@ -300,12 +190,7 @@ const PRODUCTS: Product[] = [
     description:
       'Washed black denim overshirt with patch chest pocket and clean collar.',
     variants: [
-      {
-        colorName: 'Washed Black',
-        colorHex: '#19191B',
-        image:
-          'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Washed Black', colorHex: '#19191B', image: '' },
     ],
   },
   {
@@ -319,12 +204,7 @@ const PRODUCTS: Product[] = [
     description:
       'Ribbed brown half-zip knit pullover with structured stand collar.',
     variants: [
-      {
-        colorName: 'Espresso Brown',
-        colorHex: '#3A281E',
-        image:
-          'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Espresso Brown', colorHex: '#3A281E', image: '' },
     ],
   },
   {
@@ -338,12 +218,7 @@ const PRODUCTS: Product[] = [
     description:
       'Olive green cotton-rich half-zip knit sweater for everyday layering.',
     variants: [
-      {
-        colorName: 'Olive Green',
-        colorHex: '#3E4B27',
-        image:
-          'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
-      },
+      { colorName: 'Olive Green', colorHex: '#3E4B27', image: '' },
     ],
   },
 ];
@@ -360,6 +235,22 @@ const formatShortPriceID = (value: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+
+function EmptyImageBox({
+  className = '',
+  label = 'IMAGE',
+}: {
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <div
+      className={`w-full h-full bg-[#EAEAEA] flex items-center justify-center text-[10px] uppercase tracking-[0.2em] text-neutral-400 select-none ${className}`}
+    >
+      {label}
+    </div>
+  );
+}
 
 export function App() {
   const [activeSwatches, setActiveSwatches] = useState<Record<string, number>>({});
@@ -429,13 +320,19 @@ export function App() {
 
     return (
       <div key={product.id} className="flex flex-col">
-        <div className="relative aspect-square bg-[#F4F4F4] overflow-hidden mb-2.5 group">
-          <img
-            src={variant.image}
-            alt={product.name}
-            onClick={() => openModal(product, idx)}
-            className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition duration-300 cursor-pointer"
-          />
+        <div
+          onClick={() => openModal(product, idx)}
+          className="relative aspect-square bg-[#F4F4F4] overflow-hidden mb-2.5 cursor-pointer"
+        >
+          {variant.image ? (
+            <img
+              src={variant.image}
+              alt={product.name}
+              className="w-full h-full object-cover object-center"
+            />
+          ) : (
+            <EmptyImageBox label="PRODUCT" />
+          )}
 
           {product.soldOut && (
             <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-[0.06em] text-[#333333]">
@@ -445,7 +342,10 @@ export function App() {
 
           {!product.soldOut && (
             <button
-              onClick={() => openModal(product, idx)}
+              onClick={(e) => {
+                e.stopPropagation();
+                openModal(product, idx);
+              }}
               aria-label={`Quick add ${product.name}`}
               className="absolute bottom-2 right-2 w-7 h-7 bg-white text-[#111111] flex items-center justify-center border border-neutral-200 hover:bg-[#111111] hover:text-white transition cursor-pointer"
             >
@@ -501,17 +401,14 @@ export function App() {
 
   const renderCarouselCard = (product: Product) => {
     const idx = activeSwatches[product.id] ?? 0;
-    const variant = product.variants[idx] || product.variants[0];
 
     return (
       <div key={product.id} className="flex flex-col">
-        <div className="relative aspect-square bg-[#F4F4F4] overflow-hidden mb-2.5 group">
-          <img
-            src={variant.image}
-            alt={product.name}
-            onClick={() => openModal(product, idx)}
-            className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition duration-300 cursor-pointer"
-          />
+        <div
+          onClick={() => openModal(product, idx)}
+          className="relative aspect-square bg-[#F4F4F4] overflow-hidden mb-2.5 cursor-pointer"
+        >
+          <EmptyImageBox label="PRODUCT" />
 
           {product.saveBadge && (
             <span className="absolute top-2.5 left-2.5 bg-[#141414] text-white text-[10px] px-2.5 py-1 rounded-full tracking-wide">
@@ -642,25 +539,18 @@ export function App() {
         )}
       </header>
 
-      {/* Hero Banner */}
-      <section className="relative h-[70vh] min-h-[420px] w-full bg-neutral-900 overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=85"
-          alt="Signore Campaign Hero"
-          className="w-full h-full object-cover object-top"
-        />
+      {/* Hero Banner (Empty Image Slot) */}
+      <section className="relative h-[68vh] min-h-[380px] w-full bg-[#E6E6E6] overflow-hidden">
+        <EmptyImageBox label="HERO IMAGE" />
       </section>
 
       {/* Editorial Banner 1: TIMELESS KNITWEAR */}
-      <section className="relative h-[46vh] min-h-[280px] w-full bg-[#24372B] overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=1600&q=80"
-          alt="Timeless Knitwear Texture"
-          className="w-full h-full object-cover object-center opacity-80"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-        <div className="absolute bottom-5 left-4 sm:left-6 max-w-xl text-white">
-          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
+      <section className="relative h-[44vh] min-h-[260px] w-full bg-[#24372B] overflow-hidden">
+        <div className="absolute inset-0 bg-[#DCDCDC] flex items-center justify-center text-[10px] uppercase tracking-[0.2em] text-neutral-400">
+          BANNER IMAGE
+        </div>
+        <div className="relative z-10 h-full flex items-end p-4 sm:p-6 bg-gradient-to-t from-black/60 via-black/15 to-transparent">
+          <p className="max-w-xl text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
             TIMELESS KNITWEAR — DESIGNED WITH PREMIUM MATERIALS AND A RELAXED
             SILHOUETTE FOR A SOPHISTICATED EVERYDAY LOOK.
           </p>
@@ -688,11 +578,6 @@ export function App() {
 
       {/* Editorial Banner 2: BREEZEWEAR 2.0 */}
       <section className="relative h-64 sm:h-72 w-full bg-[#3A3532] overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1558171813-4c088753af8f?auto=format&fit=crop&w=1600&q=80"
-          alt="Breezewear 2.0 Fabric"
-          className="w-full h-full object-cover object-center opacity-50"
-        />
         <div className="relative z-10 h-full flex flex-col items-center justify-center text-center text-white px-4">
           <h2 className="text-sm sm:text-base font-bold uppercase tracking-[0.06em] mb-1.5">
             BREEZEWEAR 2.0
@@ -730,13 +615,9 @@ export function App() {
         </div>
       </section>
 
-      {/* Editorial Banner 3: Dark Fabric Texture */}
-      <section className="relative h-64 sm:h-80 w-full bg-[#242426] overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1600&q=80"
-          alt="Archive Dark Fabric"
-          className="w-full h-full object-cover object-center opacity-45"
-        />
+      {/* Editorial Banner 3: Empty Dark Banner Slot */}
+      <section className="relative h-64 sm:h-80 w-full bg-[#242426] overflow-hidden flex items-center justify-center text-[10px] uppercase tracking-[0.2em] text-neutral-500">
+        BANNER IMAGE
       </section>
 
       {/* Product Carousel Section with "View all ->" & Save Pill Badges */}
@@ -863,11 +744,7 @@ export function App() {
             </button>
 
             <div className="aspect-square bg-[#F4F4F4]">
-              <img
-                src={selectedProduct.variants[modalSwatchIdx].image}
-                alt={selectedProduct.name}
-                className="w-full h-full object-cover"
-              />
+              <EmptyImageBox label="PRODUCT" />
             </div>
 
             <div className="p-6 flex flex-col justify-between">
@@ -982,11 +859,9 @@ export function App() {
                 <div className="divide-y divide-neutral-200 max-h-[65vh] overflow-y-auto mt-2">
                   {cart.map((item) => (
                     <div key={item.key} className="py-3 flex gap-3">
-                      <img
-                        src={item.variant.image}
-                        alt={item.product.name}
-                        className="w-14 h-16 object-cover bg-[#F4F4F4]"
-                      />
+                      <div className="w-14 h-16 bg-[#F4F4F4] shrink-0">
+                        <EmptyImageBox label="IMG" />
+                      </div>
                       <div className="flex-1">
                         <p className="text-[11px] font-medium uppercase">
                           {item.product.name}
