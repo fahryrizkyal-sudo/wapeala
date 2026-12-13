@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   Search,
   ShoppingBag,
@@ -7,9 +7,8 @@ import {
   X,
   Plus,
   Minus,
-  ChevronDown,
-  LayoutGrid,
-  Columns2,
+  ArrowRight,
+  ArrowLeft,
 } from 'lucide-react';
 
 interface Variant {
@@ -21,11 +20,11 @@ interface Variant {
 interface Product {
   id: string;
   name: string;
-  category: 'Jackets' | 'Tees & Shirts' | 'Bottoms' | 'Knitwear';
+  section: 'knitwear' | 'breezewear' | 'carousel';
   price: number;
   compareAtPrice?: number;
   soldOut?: boolean;
-  saveLabel?: string;
+  saveBadge?: string;
   sizes: string[];
   description: string;
   variants: Variant[];
@@ -40,295 +39,329 @@ interface CartItem {
 }
 
 const PRODUCTS: Product[] = [
+  // Section 1: Timeless Knitwear
   {
-    id: 'moisur-claps-jacket',
-    name: 'MOISUR CLASP JACKET',
-    category: 'Jackets',
-    price: 449000,
-    compareAtPrice: 750000,
+    id: 'layer-cake-long-sleeve',
+    name: 'LAYER CAKE LONG SLEEVE',
+    section: 'knitwear',
+    price: 379000,
+    compareAtPrice: 799000,
+    soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
     description:
-      'Structured plaid clasp jacket with front metal hook closure and relaxed boxy fit.',
+      'Striped long sleeve knit polo with contrast collar and ribbed cuffs.',
     variants: [
       {
-        colorName: 'Brown Plaid',
-        colorHex: '#8C6239',
+        colorName: 'Forest / Burgundy Stripe',
+        colorHex: '#233B2E',
         image:
           'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=80',
       },
       {
-        colorName: 'Slate Grey',
-        colorHex: '#5C6672',
+        colorName: 'Midnight Navy',
+        colorHex: '#19234A',
         image:
           'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80',
       },
     ],
   },
   {
-    id: 'chongsam-suede-jacket',
-    name: 'CHONGSAM SUEDE JACKET LIMITED',
-    category: 'Jackets',
-    price: 399000,
-    compareAtPrice: 699000,
-    saveLabel: 'Save 250.000,00',
+    id: 'cable-knit-cotton-gg-half-zip',
+    name: 'CABLE-KNIT COTTON GG HALF-ZIP SWEATER',
+    section: 'knitwear',
+    price: 379000,
+    compareAtPrice: 799000,
+    soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
     description:
-      'Limited edition suede jacket inspired by classic mandarin collar silhouette with contrast trim.',
+      'Textured cable-knit cotton sweater with half-zip collar and clean boxy cut.',
     variants: [
       {
-        colorName: 'Burgundy',
-        colorHex: '#6E1E2A',
+        colorName: 'Dark Espresso',
+        colorHex: '#3B2822',
         image:
-          'https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=900&q=80',
       },
       {
-        colorName: 'Forest Green',
-        colorHex: '#254336',
+        colorName: 'Mahogany',
+        colorHex: '#6E2A25',
         image:
-          'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=900&q=80',
       },
       {
-        colorName: 'Charcoal',
-        colorHex: '#2B2B2B',
-        image:
-          'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
-      },
-    ],
-  },
-  {
-    id: 'shadsit-flannel-jacket',
-    name: 'SHADSIT FLANNEL JACKET',
-    category: 'Jackets',
-    price: 399000,
-    compareAtPrice: 799000,
-    sizes: ['M', 'L', 'XL'],
-    description:
-      'Heavy brushed flannel overshirt-jacket cut for clean layering across seasons.',
-    variants: [
-      {
-        colorName: 'Navy Check',
-        colorHex: '#1D2951',
-        image:
-          'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Cobalt',
-        colorHex: '#1E40AF',
-        image:
-          'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=80',
-      },
-    ],
-  },
-  {
-    id: 'monaco-clasp-jacket',
-    name: 'MONACO CLASP JACKET',
-    category: 'Jackets',
-    price: 349000,
-    compareAtPrice: 699000,
-    sizes: ['S', 'M', 'L'],
-    description:
-      'Minimalist black clasp jacket with crisp collar and understated hardware.',
-    variants: [
-      {
-        colorName: 'Pitch Black',
-        colorHex: '#111111',
-        image:
-          'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Warm Grey',
-        colorHex: '#8E8B82',
-        image:
-          'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80',
-      },
-    ],
-  },
-  {
-    id: 'stripes-jacket-mix-corduroy',
-    name: 'STRIPES JACKET MIX CORDUROY',
-    category: 'Jackets',
-    price: 279000,
-    compareAtPrice: 399000,
-    soldOut: true,
-    sizes: ['M', 'L'],
-    description:
-      'Textured striped body paired with a contrast corduroy collar.',
-    variants: [
-      {
-        colorName: 'Obsidian',
-        colorHex: '#141414',
+        colorName: 'Cream',
+        colorHex: '#F3EFE6',
         image:
           'https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=900&q=80',
       },
-      {
-        colorName: 'Olive',
-        colorHex: '#555E48',
-        image:
-          'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80',
-      },
     ],
   },
   {
-    id: 'minimal-suede-jacket',
-    name: 'MINIMAL SUEDE JACKET - TAILORED TUNE EDITION',
-    category: 'Jackets',
-    price: 499000,
+    id: 'grand-prix-knitwear',
+    name: 'GRAND PRIX KNITWEAR',
+    section: 'knitwear',
+    price: 429000,
+    compareAtPrice: 999000,
     sizes: ['S', 'M', 'L', 'XL'],
     description:
-      'Clean tailored suede jacket with concealed placket and refined drape.',
+      'Statement knit zip cardigan with racing stripe sleeve detail and script motif.',
     variants: [
       {
-        colorName: 'Ecru',
-        colorHex: '#EAE5D9',
-        image:
-          'https://images.unsplash.com/photo-1521223890158-f9f7c3d5d504?auto=format&fit=crop&w=900&q=80',
-      },
-      {
-        colorName: 'Espresso',
-        colorHex: '#3D2C24',
-        image:
-          'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=900&q=80',
-      },
-    ],
-  },
-  {
-    id: 'milano-pleat-jacket',
-    name: 'MILANO PLEAT JACKET - VINTAGE CAMEL PLAID',
-    category: 'Jackets',
-    price: 349000,
-    sizes: ['M', 'L', 'XL'],
-    description:
-      'Vintage camel plaid jacket featuring front pleat details and relaxed cut.',
-    variants: [
-      {
-        colorName: 'Vintage Camel',
-        colorHex: '#B88B58',
-        image:
-          'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80',
-      },
-    ],
-  },
-  {
-    id: 'work-jacket-lightweight',
-    name: 'WORK JACKET LIGHTWEIGHT',
-    category: 'Jackets',
-    price: 249000,
-    compareAtPrice: 409000,
-    soldOut: true,
-    sizes: ['S', 'M', 'L'],
-    description:
-      'Lightweight everyday work jacket with contrast collar.',
-    variants: [
-      {
-        colorName: 'Slate Blue',
-        colorHex: '#5B6E7D',
-        image:
-          'https://images.unsplash.com/photo-1548126032-079a0fb0099d?auto=format&fit=crop&w=900&q=80',
-      },
-    ],
-  },
-  {
-    id: 'minimal-button-suede',
-    name: 'MINIMAL BUTTON SUEDE',
-    category: 'Jackets',
-    price: 249000,
-    sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Button-front suede overshirt in warm ochre tone.',
-    variants: [
-      {
-        colorName: 'Mustard Ochre',
-        colorHex: '#E0A82E',
-        image:
-          'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
-      },
-    ],
-  },
-  {
-    id: 'work-jacket-accent-collar',
-    name: 'WORK JACKET ACCENT COLLAR',
-    category: 'Jackets',
-    price: 349000,
-    sizes: ['M', 'L', 'XL'],
-    description:
-      'Black work jacket with subtle red collar accent and clean chest pocket.',
-    variants: [
-      {
-        colorName: 'Black / Crimson',
-        colorHex: '#181818',
-        image:
-          'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
-      },
-    ],
-  },
-  {
-    id: 'cheetah-t-shirt-foaming',
-    name: 'CHEETAH T-SHIRT FOAMING',
-    category: 'Tees & Shirts',
-    price: 199000,
-    compareAtPrice: 329000,
-    sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Heavyweight tee with subtle graphic print and boxy fit.',
-    variants: [
-      {
-        colorName: 'Black',
+        colorName: 'Off White / Racing Green',
         colorHex: '#111111',
         image:
           'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
       },
       {
-        colorName: 'White',
-        colorHex: '#F5F5F5',
+        colorName: 'Bone White',
+        colorHex: '#F2F0E8',
         image:
           'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80',
       },
     ],
   },
   {
-    id: 'relaxed-fit-jeans-washed-charcoal',
-    name: 'RELAXED FIT JEANS WASHED CHARCOAL',
-    category: 'Bottoms',
-    price: 479000,
-    compareAtPrice: 699000,
-    sizes: ['28', '30', '32', '34'],
+    id: 'button-half-zip-knits',
+    name: 'BUTTON HALF ZIP KNITS',
+    section: 'knitwear',
+    price: 449000,
+    sizes: ['S', 'M', 'L', 'XL'],
     description:
-      'Relaxed straight-leg denim in washed charcoal.',
+      'Ribbed knit pullover with zip collar, leather pull tab, and relaxed drape.',
     variants: [
       {
-        colorName: 'Washed Charcoal',
-        colorHex: '#3B3D40',
+        colorName: 'Charcoal Grey',
+        colorHex: '#4E5052',
+        image:
+          'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'Rust Brown',
+        colorHex: '#7A382E',
+        image:
+          'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'Soft Sand',
+        colorHex: '#EFE4C8',
+        image:
+          'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
+
+  // Section 2: Breezewear 2.0
+  {
+    id: 'cheetah-t-shirt-foaming',
+    name: 'CHEETAH T-SHIRT FOAMING',
+    section: 'breezewear',
+    price: 199000,
+    compareAtPrice: 399000,
+    soldOut: true,
+    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      '210 GSM Breezewear tee featuring graphic print and relaxed boxy fit.',
+    variants: [
+      {
+        colorName: 'Washed Black',
+        colorHex: '#141414',
+        image:
+          'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'White',
+        colorHex: '#F5F5F5',
+        image:
+          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
+  {
+    id: 'henley-breezewear-longsleeve',
+    name: 'HENLEY BREEZEWEAR LONGSLEEVE',
+    section: 'breezewear',
+    price: 199000,
+    compareAtPrice: 399000,
+    soldOut: true,
+    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      'Longsleeve henley crafted from lightweight breathable 210 GSM jersey.',
+    variants: [
+      {
+        colorName: 'Black',
+        colorHex: '#111111',
+        image:
+          'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'Navy',
+        colorHex: '#1E2D5E',
+        image:
+          'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'Burgundy',
+        colorHex: '#6E2323',
+        image:
+          'https://images.unsplash.com/photo-1520975916090-3105956dac38?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'Stone',
+        colorHex: '#8E8A84',
+        image:
+          'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'Ecru',
+        colorHex: '#EFECE6',
+        image:
+          'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
+  {
+    id: 'half-zip-breezewear-signore',
+    name: 'HALF ZIP BREEZEWEAR SIGNORE',
+    section: 'breezewear',
+    price: 279000,
+    compareAtPrice: 499000,
+    soldOut: true,
+    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      'Minimalist half-zip longsleeve pullover with subtle chest emblem.',
+    variants: [
+      {
+        colorName: 'Black',
+        colorHex: '#111111',
+        image:
+          'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'Brown',
+        colorHex: '#6B362E',
+        image:
+          'https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        colorName: 'Cobalt',
+        colorHex: '#1E2F6B',
+        image:
+          'https://images.unsplash.com/photo-1548126032-079a0fb0099d?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
+  {
+    id: 'henley-shirt-breezewear-2-34',
+    name: 'HENLEY SHIRT BREEZEWEAR 2.0 - 3/4 SLEEVE - WHITE',
+    section: 'breezewear',
+    price: 149000,
+    soldOut: true,
+    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      '3/4 sleeve button henley in clean off-white Breezewear 2.0 fabric.',
+    variants: [
+      {
+        colorName: 'White',
+        colorHex: '#F6F5F0',
+        image:
+          'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
+
+  // Section 3: Carousel with "Save ..." pill badges
+  {
+    id: 'layer-cake-polo-knitwear',
+    name: 'Layer Cake Polo Knitwear',
+    section: 'carousel',
+    price: 249000,
+    compareAtPrice: 449000,
+    saveBadge: 'Save 200.000,00',
+    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      'Short-sleeve knit polo with black and pastel pink horizontal stripes.',
+    variants: [
+      {
+        colorName: 'Black / Pink Stripe',
+        colorHex: '#181818',
+        image:
+          'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
+  {
+    id: 'overshirt-denim',
+    name: 'Overshirt Denim',
+    section: 'carousel',
+    price: 249000,
+    compareAtPrice: 499000,
+    saveBadge: 'Save 250.000,00',
+    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      'Washed black denim overshirt with patch chest pocket and clean collar.',
+    variants: [
+      {
+        colorName: 'Washed Black',
+        colorHex: '#19191B',
         image:
           'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=80',
       },
+    ],
+  },
+  {
+    id: 'minimal-knitwear-half-zip',
+    name: 'Minimal Knitwear Half Zip',
+    section: 'carousel',
+    price: 299000,
+    compareAtPrice: 699000,
+    saveBadge: 'Save 400.000,00',
+    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      'Ribbed brown half-zip knit pullover with structured stand collar.',
+    variants: [
       {
-        colorName: 'Midnight Black',
-        colorHex: '#151517',
+        colorName: 'Espresso Brown',
+        colorHex: '#3A281E',
         image:
-          'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
+  {
+    id: 'cotton-rich-half-zip-knitwear',
+    name: 'Cotton Rich Half Zip Knitwear',
+    section: 'carousel',
+    price: 249000,
+    compareAtPrice: 699000,
+    saveBadge: 'Save 450.000,00',
+    sizes: ['S', 'M', 'L', 'XL'],
+    description:
+      'Olive green cotton-rich half-zip knit sweater for everyday layering.',
+    variants: [
+      {
+        colorName: 'Olive Green',
+        colorHex: '#3E4B27',
+        image:
+          'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
       },
     ],
   },
 ];
 
-const formatPriceID = (value: number) => {
-  return (
-    'RP ' +
-    value.toLocaleString('id-ID', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-  );
-};
+const formatPriceID = (value: number) =>
+  'RP ' +
+  value.toLocaleString('id-ID', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+const formatShortPriceID = (value: number) =>
+  value.toLocaleString('id-ID', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
 export function App() {
-  const [cols, setCols] = useState<4 | 2>(4);
-  const [availabilityFilter, setAvailabilityFilter] = useState<'all' | 'in-stock' | 'sold-out'>('all');
-  const [maxPriceFilter, setMaxPriceFilter] = useState<number>(1000000);
-  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
-  const [showAvailability, setShowAvailability] = useState(true);
-  const [showPrice, setShowPrice] = useState(false);
-
   const [activeSwatches, setActiveSwatches] = useState<Record<string, number>>({});
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [modalSwatchIdx, setModalSwatchIdx] = useState(0);
@@ -338,32 +371,21 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [newsletterOpen, setNewsletterOpen] = useState(true);
-  const [emailInput, setEmailInput] = useState('');
-  const [subscribedMsg, setSubscribedMsg] = useState(false);
 
-  const visibleProducts = useMemo(() => {
-    const filtered = PRODUCTS.filter((item) => {
-      if (availabilityFilter === 'in-stock' && item.soldOut) return false;
-      if (availabilityFilter === 'sold-out' && !item.soldOut) return false;
-      if (item.price > maxPriceFilter) return false;
-      if (
-        searchQuery.trim() &&
-        !item.name.toLowerCase().includes(searchQuery.toLowerCase())
-      ) {
-        return false;
-      }
-      return true;
-    });
+  const [showAllKnitwear, setShowAllKnitwear] = useState(false);
+  const [showAllBreezewear, setShowAllBreezewear] = useState(false);
+  const [carouselOffset, setCarouselOffset] = useState(0);
 
-    if (sortBy === 'price-asc') {
-      return [...filtered].sort((a, b) => a.price - b.price);
-    }
-    if (sortBy === 'price-desc') {
-      return [...filtered].sort((a, b) => b.price - a.price);
-    }
-    return filtered;
-  }, [availabilityFilter, maxPriceFilter, searchQuery, sortBy]);
+  const knitwearRef = useRef<HTMLElement | null>(null);
+  const breezewearRef = useRef<HTMLElement | null>(null);
+
+  const knitwearProducts = PRODUCTS.filter((p) => p.section === 'knitwear');
+  const breezewearProducts = PRODUCTS.filter((p) => p.section === 'breezewear');
+  const carouselProducts = PRODUCTS.filter((p) => p.section === 'carousel');
+
+  const matchesSearch = (p: Product) =>
+    !searchQuery.trim() ||
+    p.name.toLowerCase().includes(searchQuery.toLowerCase());
 
   const openModal = (product: Product, swatchIdx = 0) => {
     setSelectedProduct(product);
@@ -401,39 +423,22 @@ export function App() {
     0
   );
 
-  const featuredSplitProduct = PRODUCTS[0];
-  const featuredSplitVariant =
-    featuredSplitProduct.variants[activeSwatches[featuredSplitProduct.id] ?? 0];
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim()) return;
-    setSubscribedMsg(true);
-    setEmailInput('');
-  };
-
-  const renderProductCard = (product: Product, showSaveTag = false) => {
+  const renderGridCard = (product: Product) => {
     const idx = activeSwatches[product.id] ?? 0;
-    const currentVariant = product.variants[idx] || product.variants[0];
+    const variant = product.variants[idx] || product.variants[0];
 
     return (
       <div key={product.id} className="flex flex-col">
         <div className="relative aspect-square bg-[#F4F4F4] overflow-hidden mb-2.5 group">
           <img
-            src={currentVariant.image}
+            src={variant.image}
             alt={product.name}
             onClick={() => openModal(product, idx)}
             className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition duration-300 cursor-pointer"
           />
 
-          {showSaveTag && product.saveLabel && !product.soldOut && (
-            <span className="absolute top-2 left-2 bg-[#111111] text-white text-[10px] px-2 py-0.5 tracking-wide">
-              {product.saveLabel}
-            </span>
-          )}
-
           {product.soldOut && (
-            <span className="absolute top-2 left-2 bg-white/95 text-[#111111] text-[10px] uppercase tracking-wider px-2 py-0.5">
+            <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-[0.06em] text-[#333333]">
               SOLD OUT
             </span>
           )}
@@ -451,7 +456,7 @@ export function App() {
 
         <button
           onClick={() => openModal(product, idx)}
-          className="text-left text-[10px] uppercase tracking-[0.06em] text-[#111111] font-medium hover:underline cursor-pointer"
+          className="text-left text-[10px] uppercase tracking-[0.05em] text-[#111111] font-medium hover:underline cursor-pointer"
         >
           {product.name}
         </button>
@@ -459,7 +464,9 @@ export function App() {
         <div className="flex items-center gap-1.5 mt-1 text-[10px] tracking-wide">
           <span
             className={
-              product.compareAtPrice ? 'text-[#C62828] font-medium' : 'text-[#111111]'
+              product.compareAtPrice
+                ? 'text-[#C62828] font-medium'
+                : 'text-[#111111]'
             }
           >
             {formatPriceID(product.price)}
@@ -471,16 +478,15 @@ export function App() {
           )}
         </div>
 
-        {/* Color Swatch Circles */}
         <div className="flex items-center gap-1.5 mt-2">
-          {product.variants.map((variant, sIdx) => (
+          {product.variants.map((v, sIdx) => (
             <button
-              key={variant.colorName}
+              key={v.colorName}
               onClick={() =>
                 setActiveSwatches((prev) => ({ ...prev, [product.id]: sIdx }))
               }
-              title={variant.colorName}
-              style={{ backgroundColor: variant.colorHex }}
+              title={v.colorName}
+              style={{ backgroundColor: v.colorHex }}
               className={`w-3 h-3 rounded-full border cursor-pointer ${
                 sIdx === idx
                   ? 'ring-1 ring-offset-1 ring-[#111111] border-[#111111]'
@@ -492,6 +498,56 @@ export function App() {
       </div>
     );
   };
+
+  const renderCarouselCard = (product: Product) => {
+    const idx = activeSwatches[product.id] ?? 0;
+    const variant = product.variants[idx] || product.variants[0];
+
+    return (
+      <div key={product.id} className="flex flex-col">
+        <div className="relative aspect-square bg-[#F4F4F4] overflow-hidden mb-2.5 group">
+          <img
+            src={variant.image}
+            alt={product.name}
+            onClick={() => openModal(product, idx)}
+            className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition duration-300 cursor-pointer"
+          />
+
+          {product.saveBadge && (
+            <span className="absolute top-2.5 left-2.5 bg-[#141414] text-white text-[10px] px-2.5 py-1 rounded-full tracking-wide">
+              {product.saveBadge}
+            </span>
+          )}
+        </div>
+
+        <button
+          onClick={() => openModal(product, idx)}
+          className="text-center text-[11px] text-[#111111] hover:underline cursor-pointer"
+        >
+          {product.name}
+        </button>
+
+        <div className="flex items-center justify-center gap-1.5 mt-1 text-[11px]">
+          <span className="text-[#C62828] font-medium">
+            {formatShortPriceID(product.price)}
+          </span>
+          {product.compareAtPrice && (
+            <span className="text-neutral-400 line-through">
+              {formatShortPriceID(product.compareAtPrice)}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const orderedCarousel =
+    carouselOffset === 0
+      ? carouselProducts
+      : [
+          ...carouselProducts.slice(carouselOffset),
+          ...carouselProducts.slice(0, carouselOffset),
+        ];
 
   return (
     <div className="min-h-screen bg-white text-[#111111] rounded-none">
@@ -506,15 +562,13 @@ export function App() {
         </div>
       </div>
 
-      {/* Main Header */}
+      {/* Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-neutral-200">
         <div className="px-4 sm:px-6 h-12 flex items-center justify-between">
           <button
-            onClick={() => {
-              document
-                .getElementById('catalog-section')
-                ?.scrollIntoView({ behavior: 'smooth' });
-            }}
+            onClick={() =>
+              knitwearRef.current?.scrollIntoView({ behavior: 'smooth' })
+            }
             aria-label="Menu"
             className="p-1 hover:opacity-60 cursor-pointer"
           >
@@ -524,8 +578,9 @@ export function App() {
           <a
             href="#"
             onClick={() => {
-              setAvailabilityFilter('all');
               setSearchQuery('');
+              setShowAllKnitwear(false);
+              setShowAllBreezewear(false);
             }}
             className="font-serif text-lg sm:text-xl tracking-[0.14em] uppercase font-normal"
           >
@@ -534,8 +589,10 @@ export function App() {
 
           <div className="flex items-center gap-3.5">
             <button
-              onClick={() => setNewsletterOpen(true)}
-              aria-label="Account / Newsletter"
+              onClick={() =>
+                breezewearRef.current?.scrollIntoView({ behavior: 'smooth' })
+              }
+              aria-label="Account"
               className="p-1 hover:opacity-60 cursor-pointer"
             >
               <User className="w-4 h-4 stroke-[1.5]" />
@@ -554,7 +611,9 @@ export function App() {
             >
               <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
               {cartCount > 0 && (
-                <span className="text-[9px] font-semibold ml-0.5">{cartCount}</span>
+                <span className="text-[9px] font-semibold ml-0.5">
+                  {cartCount}
+                </span>
               )}
             </button>
           </div>
@@ -567,7 +626,7 @@ export function App() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products..."
+              placeholder="Search knitwear, henley, polo, denim..."
               className="w-full text-xs focus:outline-none"
             />
             <button
@@ -584,283 +643,161 @@ export function App() {
       </header>
 
       {/* Hero Banner */}
-      <section className="relative h-[76vh] min-h-[480px] w-full bg-[#3A4D39] overflow-hidden">
+      <section className="relative h-[70vh] min-h-[420px] w-full bg-neutral-900 overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=85"
-          alt="Limited Release Jacket"
+          alt="Signore Campaign Hero"
           className="w-full h-full object-cover object-top"
         />
-        <div className="absolute inset-0 bg-black/20" />
-        <div className="absolute bottom-6 left-4 sm:left-6 text-white">
-          <p className="text-[10px] uppercase tracking-[0.14em] mb-1">
-            LIMITED RELEASE
+      </section>
+
+      {/* Editorial Banner 1: TIMELESS KNITWEAR */}
+      <section className="relative h-[46vh] min-h-[280px] w-full bg-[#24372B] overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1578681994506-b8f463449011?auto=format&fit=crop&w=1600&q=80"
+          alt="Timeless Knitwear Texture"
+          className="w-full h-full object-cover object-center opacity-80"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+        <div className="absolute bottom-5 left-4 sm:left-6 max-w-xl text-white">
+          <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
+            TIMELESS KNITWEAR — DESIGNED WITH PREMIUM MATERIALS AND A RELAXED
+            SILHOUETTE FOR A SOPHISTICATED EVERYDAY LOOK.
           </p>
-          <h1 className="text-xl sm:text-2xl font-bold uppercase tracking-[0.04em] mb-3">
-            MOISUR CLAPS JACKET
-          </h1>
-          <a
-            href="#catalog-section"
-            className="inline-block bg-white text-[#111111] text-[10px] font-semibold uppercase tracking-[0.16em] px-5 py-2.5 hover:bg-neutral-200 transition"
+        </div>
+      </section>
+
+      {/* Product Grid 1 (4 Columns) + VIEW ALL */}
+      <section ref={knitwearRef} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
+          {(showAllKnitwear
+            ? PRODUCTS.filter(matchesSearch)
+            : knitwearProducts.filter(matchesSearch)
+          ).map(renderGridCard)}
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          <button
+            onClick={() => setShowAllKnitwear((prev) => !prev)}
+            className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
           >
-            SHOP NOW
-          </a>
+            {showAllKnitwear ? 'SHOW LESS' : 'VIEW ALL'}
+          </button>
         </div>
       </section>
 
-      {/* Split Editorial + Featured Product Card */}
-      <section className="grid grid-cols-1 md:grid-cols-2 border-b border-neutral-200">
-        <div className="aspect-square md:aspect-auto md:h-[540px] bg-neutral-200 overflow-hidden">
-          <img
-            src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80"
-            alt="Lookbook editorial"
-            className="w-full h-full object-cover object-top"
-          />
-        </div>
-
-        <div className="p-6 sm:p-10 flex flex-col justify-center items-center bg-white">
-          <div className="w-full max-w-[270px]">
-            <div className="relative aspect-square bg-[#F4F4F4] mb-3">
-              <img
-                src={featuredSplitVariant.image}
-                alt={featuredSplitProduct.name}
-                className="w-full h-full object-cover cursor-pointer"
-                onClick={() =>
-                  openModal(
-                    featuredSplitProduct,
-                    activeSwatches[featuredSplitProduct.id] ?? 0
-                  )
-                }
-              />
-              <button
-                onClick={() =>
-                  openModal(
-                    featuredSplitProduct,
-                    activeSwatches[featuredSplitProduct.id] ?? 0
-                  )
-                }
-                aria-label="Add featured product"
-                className="absolute bottom-2 right-2 w-7 h-7 bg-white border border-neutral-200 flex items-center justify-center hover:bg-[#111111] hover:text-white cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <p className="text-[10px] uppercase tracking-[0.08em] font-medium">
-              {featuredSplitProduct.name}
-            </p>
-            <div className="flex items-center gap-1.5 mt-1 text-[10px]">
-              <span className="text-[#C62828] font-medium">
-                {formatPriceID(featuredSplitProduct.price)}
-              </span>
-              {featuredSplitProduct.compareAtPrice && (
-                <span className="text-neutral-400 line-through">
-                  {formatPriceID(featuredSplitProduct.compareAtPrice)}
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 mt-2 mb-4">
-              {featuredSplitProduct.variants.map((v, idx) => (
-                <button
-                  key={v.colorName}
-                  onClick={() =>
-                    setActiveSwatches((prev) => ({
-                      ...prev,
-                      [featuredSplitProduct.id]: idx,
-                    }))
-                  }
-                  style={{ backgroundColor: v.colorHex }}
-                  className={`w-3 h-3 rounded-full border cursor-pointer ${
-                    (activeSwatches[featuredSplitProduct.id] ?? 0) === idx
-                      ? 'ring-1 ring-offset-1 ring-[#111111]'
-                      : 'border-neutral-300'
-                  }`}
-                />
-              ))}
-            </div>
-
-            <button
-              onClick={() =>
-                openModal(
-                  featuredSplitProduct,
-                  activeSwatches[featuredSplitProduct.id] ?? 0
-                )
-              }
-              className="w-full bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] py-3 hover:bg-neutral-800 cursor-pointer"
-            >
-              VIEW PRODUCT
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Catalog Toolbar + Filter Sidebar + 4-Column Grid */}
-      <section id="catalog-section" className="px-4 sm:px-6 py-10">
-        {/* Top Bar: Grid Switcher | Product Count | Sort By */}
-        <div className="flex items-center justify-between pb-4 border-b border-neutral-200 text-[10px] uppercase tracking-[0.14em]">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setCols(4)}
-              aria-label="4 columns"
-              className={`p-1 cursor-pointer ${
-                cols === 4 ? 'text-[#111111]' : 'text-neutral-400'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => setCols(2)}
-              aria-label="2 columns"
-              className={`p-1 cursor-pointer ${
-                cols === 2 ? 'text-[#111111]' : 'text-neutral-400'
-              }`}
-            >
-              <Columns2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <span className="text-neutral-600">{visibleProducts.length} PRODUCTS</span>
-
-          <div className="relative flex items-center gap-1">
-            <select
-              value={sortBy}
-              onChange={(e) =>
-                setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')
-              }
-              className="appearance-none bg-transparent pr-4 text-[10px] uppercase tracking-[0.14em] focus:outline-none cursor-pointer"
-            >
-              <option value="featured">SORT BY</option>
-              <option value="price-asc">PRICE: LOW - HIGH</option>
-              <option value="price-desc">PRICE: HIGH - LOW</option>
-            </select>
-            <ChevronDown className="w-3 h-3 pointer-events-none" />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
-          {/* Left Filter Sidebar (Availability & Price) */}
-          <aside className="lg:col-span-2 space-y-4">
-            <div className="border-b border-neutral-200 pb-3">
-              <button
-                onClick={() => setShowAvailability((s) => !s)}
-                className="w-full flex items-center justify-between text-[10px] uppercase tracking-[0.14em] py-1 cursor-pointer"
-              >
-                <span>AVAILABILITY</span>
-                <ChevronDown
-                  className={`w-3 h-3 transition-transform ${
-                    showAvailability ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-              {showAvailability && (
-                <div className="mt-2 space-y-1.5 text-[11px]">
-                  {[
-                    { id: 'all', label: 'All' },
-                    { id: 'in-stock', label: 'In Stock' },
-                    { id: 'sold-out', label: 'Sold Out' },
-                  ].map((opt) => (
-                    <button
-                      key={opt.id}
-                      onClick={() =>
-                        setAvailabilityFilter(
-                          opt.id as 'all' | 'in-stock' | 'sold-out'
-                        )
-                      }
-                      className={`block text-left cursor-pointer ${
-                        availabilityFilter === opt.id
-                          ? 'font-semibold underline'
-                          : 'text-neutral-600 hover:text-black'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="border-b border-neutral-200 pb-3">
-              <button
-                onClick={() => setShowPrice((s) => !s)}
-                className="w-full flex items-center justify-between text-[10px] uppercase tracking-[0.14em] py-1 cursor-pointer"
-              >
-                <span>PRICE</span>
-                <ChevronDown
-                  className={`w-3 h-3 transition-transform ${
-                    showPrice ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-              {showPrice && (
-                <div className="mt-2">
-                  <input
-                    type="range"
-                    min={150000}
-                    max={1000000}
-                    step={50000}
-                    value={maxPriceFilter}
-                    onChange={(e) => setMaxPriceFilter(Number(e.target.value))}
-                    className="w-full accent-[#111111]"
-                  />
-                  <p className="text-[10px] text-neutral-600 mt-1">
-                    Up to {formatPriceID(maxPriceFilter)}
-                  </p>
-                </div>
-              )}
-            </div>
-          </aside>
-
-          {/* Right Product Grid */}
-          <div className="lg:col-span-10">
-            <div
-              className={`grid gap-x-4 gap-y-8 ${
-                cols === 4
-                  ? 'grid-cols-2 md:grid-cols-4'
-                  : 'grid-cols-1 sm:grid-cols-2'
-              }`}
-            >
-              {visibleProducts.map((p) => renderProductCard(p, true))}
-            </div>
-
-            <div className="mt-10 flex justify-center">
-              <button
-                onClick={() => {
-                  setAvailabilityFilter('all');
-                  setMaxPriceFilter(1000000);
-                  setSearchQuery('');
-                }}
-                className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
-              >
-                VIEW ALL
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Fabric Feature Banner: BREEZEWEAR 2.0 */}
-      <section className="relative h-64 sm:h-72 w-full bg-neutral-800 overflow-hidden mt-4">
+      {/* Editorial Banner 2: BREEZEWEAR 2.0 */}
+      <section className="relative h-64 sm:h-72 w-full bg-[#3A3532] overflow-hidden">
         <img
           src="https://images.unsplash.com/photo-1558171813-4c088753af8f?auto=format&fit=crop&w=1600&q=80"
           alt="Breezewear 2.0 Fabric"
-          className="w-full h-full object-cover opacity-55"
+          className="w-full h-full object-cover object-center opacity-50"
         />
         <div className="relative z-10 h-full flex flex-col items-center justify-center text-center text-white px-4">
-          <h2 className="text-lg sm:text-xl font-bold uppercase tracking-[0.08em] mb-2">
+          <h2 className="text-sm sm:text-base font-bold uppercase tracking-[0.06em] mb-1.5">
             BREEZEWEAR 2.0
           </h2>
-          <p className="text-xs sm:text-sm max-w-md leading-relaxed text-neutral-100">
-            Represents a new standard of comfort. With a refined 210 GSM, this
-            fabric feels lighter against the skin while delivering the premium
-            drape and timeless look Signore stands for.
+          <p className="text-xs sm:text-[13px] font-medium mb-2">
+            Represents a new standard of comfort.
+          </p>
+          <p className="text-xs sm:text-[13px] max-w-md leading-relaxed text-neutral-100">
+            With a refined 210 GSM, this fabric feels lighter against the skin
+            while delivering the premium drape and timeless look Signore stands
+            for.
           </p>
         </div>
       </section>
 
-      {/* Order Confirmation & Shipping Info Block */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-14 text-[11px] leading-relaxed text-neutral-700 space-y-4">
-        <p className="font-bold uppercase tracking-[0.06em] text-[#111111]">
-          SHIPPING & ORDER CONFIRMATION
+      {/* Product Grid 2 (4 Columns) + VIEW ALL */}
+      <section
+        ref={breezewearRef}
+        className="px-4 sm:px-6 pt-6 pb-10 bg-white"
+      >
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
+          {(showAllBreezewear
+            ? PRODUCTS.filter(matchesSearch)
+            : breezewearProducts.filter(matchesSearch)
+          ).map(renderGridCard)}
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          <button
+            onClick={() => setShowAllBreezewear((prev) => !prev)}
+            className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
+          >
+            {showAllBreezewear ? 'SHOW LESS' : 'VIEW ALL'}
+          </button>
+        </div>
+      </section>
+
+      {/* Editorial Banner 3: Dark Fabric Texture */}
+      <section className="relative h-64 sm:h-80 w-full bg-[#242426] overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1600&q=80"
+          alt="Archive Dark Fabric"
+          className="w-full h-full object-cover object-center opacity-45"
+        />
+      </section>
+
+      {/* Product Carousel Section with "View all ->" & Save Pill Badges */}
+      <section className="px-4 sm:px-6 py-8 bg-white">
+        <div className="mb-4">
+          <button
+            onClick={() => setShowAllKnitwear(true)}
+            className="inline-flex items-center gap-2 text-xs text-[#111111] hover:opacity-65 cursor-pointer"
+          >
+            <span>View all</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
+          {orderedCarousel.filter(matchesSearch).map(renderCarouselCard)}
+        </div>
+
+        {/* Bottom Progress Track & Left/Right Arrow Controls */}
+        <div className="mt-6 flex items-center justify-between gap-4">
+          <div className="flex-1 h-[3px] bg-neutral-200 overflow-hidden">
+            <div
+              className="h-full bg-[#333333] transition-all duration-300"
+              style={{
+                width: '32%',
+                marginLeft: `${(carouselOffset / Math.max(carouselProducts.length, 1)) * 68}%`,
+              }}
+            />
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() =>
+                setCarouselOffset((prev) =>
+                  prev === 0 ? carouselProducts.length - 1 : prev - 1
+                )
+              }
+              aria-label="Previous items"
+              className="w-7 h-7 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-black hover:border-neutral-400 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() =>
+                setCarouselOffset(
+                  (prev) => (prev + 1) % carouselProducts.length
+                )
+              }
+              aria-label="Next items"
+              className="w-7 h-7 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-black hover:border-neutral-400 cursor-pointer"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Shipping & Order Confirmation Section */}
+      <section className="px-4 sm:px-6 pt-8 pb-10 text-xs leading-relaxed text-[#222222] max-w-2xl space-y-4">
+        <p className="font-bold uppercase tracking-[0.03em] text-[#111111]">
+          SHIPPING &amp; ORDER CONFIRMATION
         </p>
         <p>
           Begitu pesanan kamu berhasil dilakukan, kamu akan langsung menerima
@@ -880,74 +817,38 @@ export function App() {
           kami dengan mencantumkan nomor pesanan agar kami bisa bantu cek dan
           cari solusinya secepat mungkin.
         </p>
-        <p className="italic text-neutral-600 pt-1">
+        <p className="italic text-[#333333] pt-1">
           During the launch of collections, due to the high demand concentrated
           in a few days, it is possible that deliveries may be delayed.
         </p>
-    <div className="pt-2">
-  <a
-    href="#catalog-section"
-    aria-label="Instagram"
-    className="inline-block text-[#111111] hover:opacity-60"
-  >
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      className="w-4 h-4"
-    >
-      <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  </a>
-</div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-neutral-200 py-5 px-4 sm:px-6 text-[10px] text-neutral-500">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <span>© 2026 - SIGNORE</span>
-          <span>ARCHIVE STOREFRONT</span>
-        </div>
-      </footer>
-
-      {/* Floating Newsletter Modal (Bottom Right) */}
-      {newsletterOpen && (
-        <div className="fixed bottom-4 right-4 z-40 w-[290px] bg-[#141414] text-white p-4 shadow-xl border border-neutral-800">
-          <button
-            onClick={() => setNewsletterOpen(false)}
-            aria-label="Close newsletter"
-            className="absolute top-2.5 right-2.5 text-neutral-400 hover:text-white cursor-pointer"
+      {/* Footer with Instagram Icon */}
+      <footer className="px-4 sm:px-6 pb-8 pt-2">
+        <a
+          href="#"
+          aria-label="Instagram"
+          className="inline-block text-[#111111] hover:opacity-60"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            className="w-5 h-5"
           >
-            <X className="w-3.5 h-3.5" />
-          </button>
-
-          {subscribedMsg ? (
-            <p className="text-xs py-3">
-              Terima kasih, email kamu sudah terdaftar untuk update rilis Signore.
-            </p>
-          ) : (
-            <form onSubmit={handleSubscribe} className="space-y-2.5">
-              <input
-                type="email"
-                required
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="E-mail"
-                className="w-full bg-white text-[#111111] text-xs px-3 py-2 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="w-full bg-white text-[#111111] text-[10px] font-bold uppercase tracking-[0.18em] py-2 hover:bg-neutral-200 cursor-pointer"
-              >
-                SUBSCRIBE
-              </button>
-            </form>
-          )}
-        </div>
-      )}
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle
+              cx="17.5"
+              cy="6.5"
+              r="1"
+              fill="currentColor"
+              stroke="none"
+            />
+          </svg>
+        </a>
+      </footer>
 
       {/* Product Detail Modal */}
       {selectedProduct && (
@@ -955,6 +856,7 @@ export function App() {
           <div className="bg-white w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 border border-neutral-200 relative">
             <button
               onClick={() => setSelectedProduct(null)}
+              aria-label="Close modal"
               className="absolute top-2.5 right-2.5 z-10 w-7 h-7 bg-white flex items-center justify-center border border-neutral-200 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -970,7 +872,7 @@ export function App() {
 
             <div className="p-6 flex flex-col justify-between">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-[0.08em] mb-1.5">
+                <h3 className="text-xs font-bold uppercase tracking-[0.06em] mb-1.5">
                   {selectedProduct.name}
                 </h3>
                 <div className="flex items-center gap-2 text-xs mb-3">
@@ -1065,6 +967,7 @@ export function App() {
                 </span>
                 <button
                   onClick={() => setCartOpen(false)}
+                  aria-label="Close bag"
                   className="p-1 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
