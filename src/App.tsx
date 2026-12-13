@@ -14,7 +14,6 @@ import {
 interface Variant {
   colorName: string;
   colorHex: string;
-  image: string;
 }
 
 interface Product {
@@ -39,7 +38,7 @@ interface CartItem {
 }
 
 const PRODUCTS: Product[] = [
-  // Section 1: Timeless Knitwear
+  // Grid 1 (sesuai IMG_0699)
   {
     id: 'layer-cake-long-sleeve',
     name: 'LAYER CAKE LONG SLEEVE',
@@ -48,11 +47,10 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 799000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Striped long sleeve knit polo with contrast collar and ribbed cuffs.',
+    description: 'Layer Cake Long Sleeve.',
     variants: [
-      { colorName: 'Forest / Burgundy Stripe', colorHex: '#233B2E', image: '' },
-      { colorName: 'Midnight Navy', colorHex: '#19234A', image: '' },
+      { colorName: 'Forest / Burgundy', colorHex: '#233B2E' },
+      { colorName: 'Navy', colorHex: '#19234A' },
     ],
   },
   {
@@ -63,12 +61,11 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 799000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Textured cable-knit cotton sweater with half-zip collar and clean boxy cut.',
+    description: 'Cable-Knit Cotton GG Half-Zip Sweater.',
     variants: [
-      { colorName: 'Dark Espresso', colorHex: '#3B2822', image: '' },
-      { colorName: 'Mahogany', colorHex: '#6E2A25', image: '' },
-      { colorName: 'Cream', colorHex: '#F3EFE6', image: '' },
+      { colorName: 'Dark Espresso', colorHex: '#3B2822' },
+      { colorName: 'Mahogany', colorHex: '#6E2A25' },
+      { colorName: 'Cream', colorHex: '#F3EFE6' },
     ],
   },
   {
@@ -78,11 +75,10 @@ const PRODUCTS: Product[] = [
     price: 429000,
     compareAtPrice: 999000,
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Statement knit zip cardigan with racing stripe sleeve detail and script motif.',
+    description: 'Grand Prix Knitwear.',
     variants: [
-      { colorName: 'Off White / Racing Green', colorHex: '#111111', image: '' },
-      { colorName: 'Bone White', colorHex: '#F2F0E8', image: '' },
+      { colorName: 'Off White / Green', colorHex: '#111111' },
+      { colorName: 'White', colorHex: '#F3F2EE' },
     ],
   },
   {
@@ -91,16 +87,15 @@ const PRODUCTS: Product[] = [
     section: 'knitwear',
     price: 449000,
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Ribbed knit pullover with zip collar, leather pull tab, and relaxed drape.',
+    description: 'Button Half Zip Knits.',
     variants: [
-      { colorName: 'Charcoal Grey', colorHex: '#4E5052', image: '' },
-      { colorName: 'Rust Brown', colorHex: '#7A382E', image: '' },
-      { colorName: 'Soft Sand', colorHex: '#EFE4C8', image: '' },
+      { colorName: 'Charcoal', colorHex: '#4E5052' },
+      { colorName: 'Rust', colorHex: '#7A382E' },
+      { colorName: 'Sand', colorHex: '#EFE4C8' },
     ],
   },
 
-  // Section 2: Breezewear 2.0
+  // Grid 2 (sesuai IMG_0701)
   {
     id: 'cheetah-t-shirt-foaming',
     name: 'CHEETAH T-SHIRT FOAMING',
@@ -109,11 +104,10 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 399000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      '210 GSM Breezewear tee featuring graphic print and relaxed boxy fit.',
+    description: 'Cheetah T-Shirt Foaming.',
     variants: [
-      { colorName: 'Washed Black', colorHex: '#141414', image: '' },
-      { colorName: 'White', colorHex: '#F5F5F5', image: '' },
+      { colorName: 'Black', colorHex: '#141414' },
+      { colorName: 'White', colorHex: '#F5F5F5' },
     ],
   },
   {
@@ -124,14 +118,13 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 399000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Longsleeve henley crafted from lightweight breathable 210 GSM jersey.',
+    description: 'Henley Breezewear Longsleeve.',
     variants: [
-      { colorName: 'Black', colorHex: '#111111', image: '' },
-      { colorName: 'Navy', colorHex: '#1E2D5E', image: '' },
-      { colorName: 'Burgundy', colorHex: '#6E2323', image: '' },
-      { colorName: 'Stone', colorHex: '#8E8A84', image: '' },
-      { colorName: 'Ecru', colorHex: '#EFECE6', image: '' },
+      { colorName: 'Black', colorHex: '#111111' },
+      { colorName: 'Navy', colorHex: '#1E2D5E' },
+      { colorName: 'Burgundy', colorHex: '#6E2323' },
+      { colorName: 'Stone', colorHex: '#8E8A84' },
+      { colorName: 'Ecru', colorHex: '#EFECE6' },
     ],
   },
   {
@@ -142,12 +135,11 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 499000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Minimalist half-zip longsleeve pullover with subtle chest emblem.',
+    description: 'Half Zip Breezewear Signore.',
     variants: [
-      { colorName: 'Black', colorHex: '#111111', image: '' },
-      { colorName: 'Brown', colorHex: '#6B362E', image: '' },
-      { colorName: 'Cobalt', colorHex: '#1E2F6B', image: '' },
+      { colorName: 'Black', colorHex: '#111111' },
+      { colorName: 'Brown', colorHex: '#6B362E' },
+      { colorName: 'Cobalt', colorHex: '#1E2F6B' },
     ],
   },
   {
@@ -157,14 +149,11 @@ const PRODUCTS: Product[] = [
     price: 149000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      '3/4 sleeve button henley in clean off-white Breezewear 2.0 fabric.',
-    variants: [
-      { colorName: 'White', colorHex: '#F6F5F0', image: '' },
-    ],
+    description: 'Henley Shirt Breezewear 2.0 - 3/4 Sleeve - White.',
+    variants: [{ colorName: 'White', colorHex: '#F6F5F0' }],
   },
 
-  // Section 3: Carousel with "Save ..." pill badges
+  // Carousel (sesuai IMG_0703)
   {
     id: 'layer-cake-polo-knitwear',
     name: 'Layer Cake Polo Knitwear',
@@ -173,11 +162,8 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 449000,
     saveBadge: 'Save 200.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Short-sleeve knit polo with black and pastel pink horizontal stripes.',
-    variants: [
-      { colorName: 'Black / Pink Stripe', colorHex: '#181818', image: '' },
-    ],
+    description: 'Layer Cake Polo Knitwear.',
+    variants: [{ colorName: 'Black / Pink', colorHex: '#181818' }],
   },
   {
     id: 'overshirt-denim',
@@ -187,11 +173,8 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 499000,
     saveBadge: 'Save 250.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Washed black denim overshirt with patch chest pocket and clean collar.',
-    variants: [
-      { colorName: 'Washed Black', colorHex: '#19191B', image: '' },
-    ],
+    description: 'Overshirt Denim.',
+    variants: [{ colorName: 'Washed Black', colorHex: '#19191B' }],
   },
   {
     id: 'minimal-knitwear-half-zip',
@@ -201,11 +184,8 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 699000,
     saveBadge: 'Save 400.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Ribbed brown half-zip knit pullover with structured stand collar.',
-    variants: [
-      { colorName: 'Espresso Brown', colorHex: '#3A281E', image: '' },
-    ],
+    description: 'Minimal Knitwear Half Zip.',
+    variants: [{ colorName: 'Brown', colorHex: '#3A281E' }],
   },
   {
     id: 'cotton-rich-half-zip-knitwear',
@@ -215,11 +195,8 @@ const PRODUCTS: Product[] = [
     compareAtPrice: 699000,
     saveBadge: 'Save 450.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    description:
-      'Olive green cotton-rich half-zip knit sweater for everyday layering.',
-    variants: [
-      { colorName: 'Olive Green', colorHex: '#3E4B27', image: '' },
-    ],
+    description: 'Cotton Rich Half Zip Knitwear.',
+    variants: [{ colorName: 'Olive', colorHex: '#3E4B27' }],
   },
 ];
 
@@ -235,22 +212,6 @@ const formatShortPriceID = (value: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-
-function EmptyImageBox({
-  className = '',
-  label = 'IMAGE',
-}: {
-  className?: string;
-  label?: string;
-}) {
-  return (
-    <div
-      className={`w-full h-full bg-[#EAEAEA] flex items-center justify-center text-[10px] uppercase tracking-[0.2em] text-neutral-400 select-none ${className}`}
-    >
-      {label}
-    </div>
-  );
-}
 
 export function App() {
   const [activeSwatches, setActiveSwatches] = useState<Record<string, number>>({});
@@ -319,23 +280,14 @@ export function App() {
     const variant = product.variants[idx] || product.variants[0];
 
     return (
-      <div key={product.id} className="flex flex-col">
+      <div key={product.id} className="flex flex-col bg-white">
+        {/* Kotak produk putih keabu-abuan polos tanpa gambar */}
         <div
           onClick={() => openModal(product, idx)}
-          className="relative aspect-square bg-[#F4F4F4] overflow-hidden mb-2.5 cursor-pointer"
+          className="relative aspect-square bg-[#F7F7F7] mb-2.5 cursor-pointer"
         >
-          {variant.image ? (
-            <img
-              src={variant.image}
-              alt={product.name}
-              className="w-full h-full object-cover object-center"
-            />
-          ) : (
-            <EmptyImageBox label="PRODUCT" />
-          )}
-
           {product.soldOut && (
-            <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-[0.06em] text-[#333333]">
+            <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-[0.06em] text-[#222222]">
               SOLD OUT
             </span>
           )}
@@ -403,13 +355,11 @@ export function App() {
     const idx = activeSwatches[product.id] ?? 0;
 
     return (
-      <div key={product.id} className="flex flex-col">
+      <div key={product.id} className="flex flex-col bg-white">
         <div
           onClick={() => openModal(product, idx)}
-          className="relative aspect-square bg-[#F4F4F4] overflow-hidden mb-2.5 cursor-pointer"
+          className="relative aspect-square bg-[#F7F7F7] mb-2.5 cursor-pointer"
         >
-          <EmptyImageBox label="PRODUCT" />
-
           {product.saveBadge && (
             <span className="absolute top-2.5 left-2.5 bg-[#141414] text-white text-[10px] px-2.5 py-1 rounded-full tracking-wide">
               {product.saveBadge}
@@ -523,8 +473,8 @@ export function App() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search knitwear, henley, polo, denim..."
-              className="w-full text-xs focus:outline-none"
+              placeholder="Search products..."
+              className="w-full text-xs focus:outline-none bg-white"
             />
             <button
               onClick={() => {
@@ -539,25 +489,20 @@ export function App() {
         )}
       </header>
 
-      {/* Hero Banner (Empty Image Slot) */}
-      <section className="relative h-[68vh] min-h-[380px] w-full bg-[#E6E6E6] overflow-hidden">
-        <EmptyImageBox label="HERO IMAGE" />
-      </section>
+      {/* Hero Slot (Kosong) */}
+      <section className="h-[62vh] min-h-[340px] w-full bg-white border-b border-neutral-200" />
 
-      {/* Editorial Banner 1: TIMELESS KNITWEAR */}
-      <section className="relative h-[44vh] min-h-[260px] w-full bg-[#24372B] overflow-hidden">
-        <div className="absolute inset-0 bg-[#DCDCDC] flex items-center justify-center text-[10px] uppercase tracking-[0.2em] text-neutral-400">
-          BANNER IMAGE
-        </div>
-        <div className="relative z-10 h-full flex items-end p-4 sm:p-6 bg-gradient-to-t from-black/60 via-black/15 to-transparent">
-          <p className="max-w-xl text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
+      {/* Editorial Banner 1: TIMELESS KNITWEAR (sesuai IMG_0698) */}
+      <section className="relative h-[42vh] min-h-[250px] w-full bg-white border-b border-neutral-200">
+        <div className="h-full flex items-end p-4 sm:p-6">
+          <p className="max-w-xl text-[#111111] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
             TIMELESS KNITWEAR — DESIGNED WITH PREMIUM MATERIALS AND A RELAXED
             SILHOUETTE FOR A SOPHISTICATED EVERYDAY LOOK.
           </p>
         </div>
       </section>
 
-      {/* Product Grid 1 (4 Columns) + VIEW ALL */}
+      {/* Product Grid 1 + VIEW ALL (sesuai IMG_0699) */}
       <section ref={knitwearRef} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
           {(showAllKnitwear
@@ -576,24 +521,22 @@ export function App() {
         </div>
       </section>
 
-      {/* Editorial Banner 2: BREEZEWEAR 2.0 */}
-      <section className="relative h-64 sm:h-72 w-full bg-[#3A3532] overflow-hidden">
-        <div className="relative z-10 h-full flex flex-col items-center justify-center text-center text-white px-4">
-          <h2 className="text-sm sm:text-base font-bold uppercase tracking-[0.06em] mb-1.5">
-            BREEZEWEAR 2.0
-          </h2>
-          <p className="text-xs sm:text-[13px] font-medium mb-2">
-            Represents a new standard of comfort.
-          </p>
-          <p className="text-xs sm:text-[13px] max-w-md leading-relaxed text-neutral-100">
-            With a refined 210 GSM, this fabric feels lighter against the skin
-            while delivering the premium drape and timeless look Signore stands
-            for.
-          </p>
-        </div>
+      {/* Editorial Banner 2: BREEZEWEAR 2.0 (sesuai IMG_0700) */}
+      <section className="h-64 sm:h-72 w-full bg-white border-t border-b border-neutral-200 flex flex-col items-center justify-center text-center text-[#111111] px-4">
+        <h2 className="text-sm sm:text-base font-bold uppercase tracking-[0.06em] mb-1.5">
+          BREEZEWEAR 2.0
+        </h2>
+        <p className="text-xs sm:text-[13px] font-medium mb-2">
+          Represents a new standard of comfort.
+        </p>
+        <p className="text-xs sm:text-[13px] max-w-md leading-relaxed text-[#222222]">
+          With a refined 210 GSM, this fabric feels lighter against the skin
+          while delivering the premium drape and timeless look Signore stands
+          for.
+        </p>
       </section>
 
-      {/* Product Grid 2 (4 Columns) + VIEW ALL */}
+      {/* Product Grid 2 + VIEW ALL (sesuai IMG_0701) */}
       <section
         ref={breezewearRef}
         className="px-4 sm:px-6 pt-6 pb-10 bg-white"
@@ -615,12 +558,10 @@ export function App() {
         </div>
       </section>
 
-      {/* Editorial Banner 3: Empty Dark Banner Slot */}
-      <section className="relative h-64 sm:h-80 w-full bg-[#242426] overflow-hidden flex items-center justify-center text-[10px] uppercase tracking-[0.2em] text-neutral-500">
-        BANNER IMAGE
-      </section>
+      {/* Banner Slot Kosong (sesuai IMG_0702) */}
+      <section className="h-56 sm:h-72 w-full bg-white border-t border-b border-neutral-200" />
 
-      {/* Product Carousel Section with "View all ->" & Save Pill Badges */}
+      {/* Carousel Section (sesuai IMG_0703) */}
       <section className="px-4 sm:px-6 py-8 bg-white">
         <div className="mb-4">
           <button
@@ -636,7 +577,6 @@ export function App() {
           {orderedCarousel.filter(matchesSearch).map(renderCarouselCard)}
         </div>
 
-        {/* Bottom Progress Track & Left/Right Arrow Controls */}
         <div className="mt-6 flex items-center justify-between gap-4">
           <div className="flex-1 h-[3px] bg-neutral-200 overflow-hidden">
             <div
@@ -675,8 +615,8 @@ export function App() {
         </div>
       </section>
 
-      {/* Shipping & Order Confirmation Section */}
-      <section className="px-4 sm:px-6 pt-8 pb-10 text-xs leading-relaxed text-[#222222] max-w-2xl space-y-4">
+      {/* Shipping & Order Confirmation (sesuai IMG_0704) */}
+      <section className="px-4 sm:px-6 pt-8 pb-10 text-xs leading-relaxed text-[#222222] max-w-2xl space-y-4 bg-white">
         <p className="font-bold uppercase tracking-[0.03em] text-[#111111]">
           SHIPPING &amp; ORDER CONFIRMATION
         </p>
@@ -704,8 +644,8 @@ export function App() {
         </p>
       </section>
 
-      {/* Footer with Instagram Icon */}
-      <footer className="px-4 sm:px-6 pb-8 pt-2">
+      {/* Footer Instagram (sesuai IMG_0704) */}
+      <footer className="px-4 sm:px-6 pb-8 pt-2 bg-white">
         <a
           href="#"
           aria-label="Instagram"
@@ -733,7 +673,7 @@ export function App() {
 
       {/* Product Detail Modal */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 border border-neutral-200 relative">
             <button
               onClick={() => setSelectedProduct(null)}
@@ -743,11 +683,9 @@ export function App() {
               <X className="w-3.5 h-3.5" />
             </button>
 
-            <div className="aspect-square bg-[#F4F4F4]">
-              <EmptyImageBox label="PRODUCT" />
-            </div>
+            <div className="aspect-square bg-[#F7F7F7]" />
 
-            <div className="p-6 flex flex-col justify-between">
+            <div className="p-6 flex flex-col justify-between bg-white">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.06em] mb-1.5">
                   {selectedProduct.name}
@@ -859,9 +797,7 @@ export function App() {
                 <div className="divide-y divide-neutral-200 max-h-[65vh] overflow-y-auto mt-2">
                   {cart.map((item) => (
                     <div key={item.key} className="py-3 flex gap-3">
-                      <div className="w-14 h-16 bg-[#F4F4F4] shrink-0">
-                        <EmptyImageBox label="IMG" />
-                      </div>
+                      <div className="w-14 h-16 bg-[#F7F7F7] shrink-0" />
                       <div className="flex-1">
                         <p className="text-[11px] font-medium uppercase">
                           {item.product.name}
@@ -919,4 +855,4 @@ export function App() {
   );
 }
 
-export default App;
+export default App; 
