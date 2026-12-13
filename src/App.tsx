@@ -11,294 +11,285 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 
-interface Variant {
-  colorName: string;
-  colorHex: string;
-}
-
-interface Product {
-  id: string;
+interface ColorOption {
   name: string;
-  section: 'knitwear' | 'breezewear' | 'carousel';
+  hex: string;
+}
+
+interface StoreItem {
+  id: string;
+  title: string;
+  group: 'knitwear' | 'breezewear' | 'carousel';
   price: number;
-  compareAtPrice?: number;
+  originalPrice?: number;
   soldOut?: boolean;
-  saveBadge?: string;
+  saveLabel?: string;
   sizes: string[];
-  description: string;
-  variants: Variant[];
+  colors: ColorOption[];
 }
 
-interface CartItem {
-  key: string;
-  product: Product;
-  variant: Variant;
+interface BagEntry {
+  id: string;
+  item: StoreItem;
+  color: ColorOption;
   size: string;
-  quantity: number;
+  qty: number;
 }
 
-const PRODUCTS: Product[] = [
-  // Grid 1 (sesuai IMG_0699)
+const ITEMS: StoreItem[] = [
+  // Grid 1
   {
     id: 'layer-cake-long-sleeve',
-    name: 'LAYER CAKE LONG SLEEVE',
-    section: 'knitwear',
+    title: 'LAYER CAKE LONG SLEEVE',
+    group: 'knitwear',
     price: 379000,
-    compareAtPrice: 799000,
+    originalPrice: 799000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Layer Cake Long Sleeve.',
-    variants: [
-      { colorName: 'Forest / Burgundy', colorHex: '#233B2E' },
-      { colorName: 'Navy', colorHex: '#19234A' },
+    colors: [
+      { name: 'Forest / Burgundy', hex: '#233B2E' },
+      { name: 'Navy', hex: '#19234A' },
     ],
   },
   {
     id: 'cable-knit-cotton-gg-half-zip',
-    name: 'CABLE-KNIT COTTON GG HALF-ZIP SWEATER',
-    section: 'knitwear',
+    title: 'CABLE-KNIT COTTON GG HALF-ZIP SWEATER',
+    group: 'knitwear',
     price: 379000,
-    compareAtPrice: 799000,
+    originalPrice: 799000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Cable-Knit Cotton GG Half-Zip Sweater.',
-    variants: [
-      { colorName: 'Dark Espresso', colorHex: '#3B2822' },
-      { colorName: 'Mahogany', colorHex: '#6E2A25' },
-      { colorName: 'Cream', colorHex: '#F3EFE6' },
+    colors: [
+      { name: 'Dark Espresso', hex: '#3B2822' },
+      { name: 'Mahogany', hex: '#6E2A25' },
+      { name: 'Cream', hex: '#F3EFE6' },
     ],
   },
   {
     id: 'grand-prix-knitwear',
-    name: 'GRAND PRIX KNITWEAR',
-    section: 'knitwear',
+    title: 'GRAND PRIX KNITWEAR',
+    group: 'knitwear',
     price: 429000,
-    compareAtPrice: 999000,
+    originalPrice: 999000,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Grand Prix Knitwear.',
-    variants: [
-      { colorName: 'Off White / Green', colorHex: '#111111' },
-      { colorName: 'White', colorHex: '#F3F2EE' },
+    colors: [
+      { name: 'Off White / Green', hex: '#111111' },
+      { name: 'White', hex: '#F3F2EE' },
     ],
   },
   {
     id: 'button-half-zip-knits',
-    name: 'BUTTON HALF ZIP KNITS',
-    section: 'knitwear',
+    title: 'BUTTON HALF ZIP KNITS',
+    group: 'knitwear',
     price: 449000,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Button Half Zip Knits.',
-    variants: [
-      { colorName: 'Charcoal', colorHex: '#4E5052' },
-      { colorName: 'Rust', colorHex: '#7A382E' },
-      { colorName: 'Sand', colorHex: '#EFE4C8' },
+    colors: [
+      { name: 'Charcoal', hex: '#4E5052' },
+      { name: 'Rust', hex: '#7A382E' },
+      { name: 'Sand', hex: '#EFE4C8' },
     ],
   },
 
-  // Grid 2 (sesuai IMG_0701)
+  // Grid 2
   {
     id: 'cheetah-t-shirt-foaming',
-    name: 'CHEETAH T-SHIRT FOAMING',
-    section: 'breezewear',
+    title: 'CHEETAH T-SHIRT FOAMING',
+    group: 'breezewear',
     price: 199000,
-    compareAtPrice: 399000,
+    originalPrice: 399000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Cheetah T-Shirt Foaming.',
-    variants: [
-      { colorName: 'Black', colorHex: '#141414' },
-      { colorName: 'White', colorHex: '#F5F5F5' },
+    colors: [
+      { name: 'Black', hex: '#141414' },
+      { name: 'White', hex: '#F5F5F5' },
     ],
   },
   {
     id: 'henley-breezewear-longsleeve',
-    name: 'HENLEY BREEZEWEAR LONGSLEEVE',
-    section: 'breezewear',
+    title: 'HENLEY BREEZEWEAR LONGSLEEVE',
+    group: 'breezewear',
     price: 199000,
-    compareAtPrice: 399000,
+    originalPrice: 399000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Henley Breezewear Longsleeve.',
-    variants: [
-      { colorName: 'Black', colorHex: '#111111' },
-      { colorName: 'Navy', colorHex: '#1E2D5E' },
-      { colorName: 'Burgundy', colorHex: '#6E2323' },
-      { colorName: 'Stone', colorHex: '#8E8A84' },
-      { colorName: 'Ecru', colorHex: '#EFECE6' },
+    colors: [
+      { name: 'Black', hex: '#111111' },
+      { name: 'Navy', hex: '#1E2D5E' },
+      { name: 'Burgundy', hex: '#6E2323' },
+      { name: 'Stone', hex: '#8E8A84' },
+      { name: 'Ecru', hex: '#EFECE6' },
     ],
   },
   {
     id: 'half-zip-breezewear-signore',
-    name: 'HALF ZIP BREEZEWEAR SIGNORE',
-    section: 'breezewear',
+    title: 'HALF ZIP BREEZEWEAR SIGNORE',
+    group: 'breezewear',
     price: 279000,
-    compareAtPrice: 499000,
+    originalPrice: 499000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Half Zip Breezewear Signore.',
-    variants: [
-      { colorName: 'Black', colorHex: '#111111' },
-      { colorName: 'Brown', colorHex: '#6B362E' },
-      { colorName: 'Cobalt', colorHex: '#1E2F6B' },
+    colors: [
+      { name: 'Black', hex: '#111111' },
+      { name: 'Brown', hex: '#6B362E' },
+      { name: 'Cobalt', hex: '#1E2F6B' },
     ],
   },
   {
     id: 'henley-shirt-breezewear-2-34',
-    name: 'HENLEY SHIRT BREEZEWEAR 2.0 - 3/4 SLEEVE - WHITE',
-    section: 'breezewear',
+    title: 'HENLEY SHIRT BREEZEWEAR 2.0 - 3/4 SLEEVE - WHITE',
+    group: 'breezewear',
     price: 149000,
     soldOut: true,
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Henley Shirt Breezewear 2.0 - 3/4 Sleeve - White.',
-    variants: [{ colorName: 'White', colorHex: '#F6F5F0' }],
+    colors: [{ name: 'White', hex: '#F6F5F0' }],
   },
 
-  // Carousel (sesuai IMG_0703)
+  // Carousel
   {
     id: 'layer-cake-polo-knitwear',
-    name: 'Layer Cake Polo Knitwear',
-    section: 'carousel',
+    title: 'Layer Cake Polo Knitwear',
+    group: 'carousel',
     price: 249000,
-    compareAtPrice: 449000,
-    saveBadge: 'Save 200.000,00',
+    originalPrice: 449000,
+    saveLabel: 'Save 200.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Layer Cake Polo Knitwear.',
-    variants: [{ colorName: 'Black / Pink', colorHex: '#181818' }],
+    colors: [{ name: 'Black / Pink', hex: '#181818' }],
   },
   {
     id: 'overshirt-denim',
-    name: 'Overshirt Denim',
-    section: 'carousel',
+    title: 'Overshirt Denim',
+    group: 'carousel',
     price: 249000,
-    compareAtPrice: 499000,
-    saveBadge: 'Save 250.000,00',
+    originalPrice: 499000,
+    saveLabel: 'Save 250.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Overshirt Denim.',
-    variants: [{ colorName: 'Washed Black', colorHex: '#19191B' }],
+    colors: [{ name: 'Washed Black', hex: '#19191B' }],
   },
   {
     id: 'minimal-knitwear-half-zip',
-    name: 'Minimal Knitwear Half Zip',
-    section: 'carousel',
+    title: 'Minimal Knitwear Half Zip',
+    group: 'carousel',
     price: 299000,
-    compareAtPrice: 699000,
-    saveBadge: 'Save 400.000,00',
+    originalPrice: 699000,
+    saveLabel: 'Save 400.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Minimal Knitwear Half Zip.',
-    variants: [{ colorName: 'Brown', colorHex: '#3A281E' }],
+    colors: [{ name: 'Brown', hex: '#3A281E' }],
   },
   {
     id: 'cotton-rich-half-zip-knitwear',
-    name: 'Cotton Rich Half Zip Knitwear',
-    section: 'carousel',
+    title: 'Cotton Rich Half Zip Knitwear',
+    group: 'carousel',
     price: 249000,
-    compareAtPrice: 699000,
-    saveBadge: 'Save 450.000,00',
+    originalPrice: 699000,
+    saveLabel: 'Save 450.000,00',
     sizes: ['S', 'M', 'L', 'XL'],
-    description: 'Cotton Rich Half Zip Knitwear.',
-    variants: [{ colorName: 'Olive', colorHex: '#3E4B27' }],
+    colors: [{ name: 'Olive', hex: '#3E4B27' }],
   },
 ];
 
-const formatPriceID = (value: number) =>
-  'RP ' +
-  value.toLocaleString('id-ID', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+function formatRp(amount: number) {
+  return (
+    'RP ' +
+    amount.toLocaleString('id-ID', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+  );
+}
 
-const formatShortPriceID = (value: number) =>
-  value.toLocaleString('id-ID', {
+function formatNumberId(amount: number) {
+  return amount.toLocaleString('id-ID', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+}
 
 export function App() {
-  const [activeSwatches, setActiveSwatches] = useState<Record<string, number>>({});
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [modalSwatchIdx, setModalSwatchIdx] = useState(0);
+  const [selectedColorMap, setSelectedColorMap] = useState<Record<string, number>>({});
+  const [activeItem, setActiveItem] = useState<StoreItem | null>(null);
+  const [modalColorIdx, setModalColorIdx] = useState(0);
   const [modalSize, setModalSize] = useState('L');
 
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [cartOpen, setCartOpen] = useState(false);
+  const [bag, setBag] = useState<BagEntry[]>([]);
+  const [bagOpen, setBagOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [query, setQuery] = useState('');
 
-  const [showAllKnitwear, setShowAllKnitwear] = useState(false);
-  const [showAllBreezewear, setShowAllBreezewear] = useState(false);
-  const [carouselOffset, setCarouselOffset] = useState(0);
+  const [expandAllGrid1, setExpandAllGrid1] = useState(false);
+  const [expandAllGrid2, setExpandAllGrid2] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
 
-  const knitwearRef = useRef<HTMLElement | null>(null);
-  const breezewearRef = useRef<HTMLElement | null>(null);
+  const grid1Ref = useRef<HTMLElement | null>(null);
+  const grid2Ref = useRef<HTMLElement | null>(null);
 
-  const knitwearProducts = PRODUCTS.filter((p) => p.section === 'knitwear');
-  const breezewearProducts = PRODUCTS.filter((p) => p.section === 'breezewear');
-  const carouselProducts = PRODUCTS.filter((p) => p.section === 'carousel');
+  const knitwearList = ITEMS.filter((item) => item.group === 'knitwear');
+  const breezewearList = ITEMS.filter((item) => item.group === 'breezewear');
+  const carouselList = ITEMS.filter((item) => item.group === 'carousel');
 
-  const matchesSearch = (p: Product) =>
-    !searchQuery.trim() ||
-    p.name.toLowerCase().includes(searchQuery.toLowerCase());
+  const matchesQuery = (item: StoreItem) =>
+    !query.trim() || item.title.toLowerCase().includes(query.toLowerCase());
 
-  const openModal = (product: Product, swatchIdx = 0) => {
-    setSelectedProduct(product);
-    setModalSwatchIdx(swatchIdx);
-    setModalSize(product.sizes.includes('L') ? 'L' : product.sizes[0]);
+  const openItemModal = (item: StoreItem, colorIdx = 0) => {
+    setActiveItem(item);
+    setModalColorIdx(colorIdx);
+    setModalSize(item.sizes.includes('L') ? 'L' : item.sizes[0]);
   };
 
-  const addToCart = (product: Product, variant: Variant, size: string) => {
-    if (product.soldOut) return;
-    const key = `${product.id}-${variant.colorName}-${size}`;
-    setCart((prev) => {
-      const existing = prev.find((c) => c.key === key);
-      if (existing) {
-        return prev.map((c) =>
-          c.key === key ? { ...c, quantity: c.quantity + 1 } : c
+  const handleAddToBag = (item: StoreItem, color: ColorOption, size: string) => {
+    if (item.soldOut) return;
+    const entryId = `${item.id}-${color.name}-${size}`;
+    setBag((prev) => {
+      const found = prev.find((entry) => entry.id === entryId);
+      if (found) {
+        return prev.map((entry) =>
+          entry.id === entryId ? { ...entry, qty: entry.qty + 1 } : entry
         );
       }
-      return [...prev, { key, product, variant, size, quantity: 1 }];
+      return [...prev, { id: entryId, item, color, size, qty: 1 }];
     });
-    setSelectedProduct(null);
-    setCartOpen(true);
+    setActiveItem(null);
+    setBagOpen(true);
   };
 
-  const changeQty = (key: string, delta: number) => {
-    setCart((prev) =>
+  const handleChangeQty = (entryId: string, delta: number) => {
+    setBag((prev) =>
       prev
-        .map((c) => (c.key === key ? { ...c, quantity: c.quantity + delta } : c))
-        .filter((c) => c.quantity > 0)
+        .map((entry) =>
+          entry.id === entryId ? { ...entry, qty: entry.qty + delta } : entry
+        )
+        .filter((entry) => entry.qty > 0)
     );
   };
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const cartSubtotal = cart.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+  const totalBagCount = bag.reduce((sum, entry) => sum + entry.qty, 0);
+  const bagSubtotal = bag.reduce(
+    (sum, entry) => sum + entry.item.price * entry.qty,
     0
   );
 
-  const renderGridCard = (product: Product) => {
-    const idx = activeSwatches[product.id] ?? 0;
-    const variant = product.variants[idx] || product.variants[0];
+  const renderProductGridCard = (item: StoreItem) => {
+    const colorIdx = selectedColorMap[item.id] ?? 0;
 
     return (
-      <div key={product.id} className="flex flex-col bg-white">
-        {/* Kotak produk putih keabu-abuan polos tanpa gambar */}
+      <div key={item.id} className="flex flex-col bg-white">
         <div
-          onClick={() => openModal(product, idx)}
+          onClick={() => openItemModal(item, colorIdx)}
           className="relative aspect-square bg-[#F7F7F7] mb-2.5 cursor-pointer"
         >
-          {product.soldOut && (
+          {item.soldOut && (
             <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-[0.06em] text-[#222222]">
               SOLD OUT
             </span>
           )}
 
-          {!product.soldOut && (
+          {!item.soldOut && (
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                openModal(product, idx);
+                openItemModal(item, colorIdx);
               }}
-              aria-label={`Quick add ${product.name}`}
+              aria-label={`Quick add ${item.title}`}
               className="absolute bottom-2 right-2 w-7 h-7 bg-white text-[#111111] flex items-center justify-center border border-neutral-200 hover:bg-[#111111] hover:text-white transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -307,40 +298,40 @@ export function App() {
         </div>
 
         <button
-          onClick={() => openModal(product, idx)}
+          type="button"
+          onClick={() => openItemModal(item, colorIdx)}
           className="text-left text-[10px] uppercase tracking-[0.05em] text-[#111111] font-medium hover:underline cursor-pointer"
         >
-          {product.name}
+          {item.title}
         </button>
 
         <div className="flex items-center gap-1.5 mt-1 text-[10px] tracking-wide">
           <span
             className={
-              product.compareAtPrice
-                ? 'text-[#C62828] font-medium'
-                : 'text-[#111111]'
+              item.originalPrice ? 'text-[#C62828] font-medium' : 'text-[#111111]'
             }
           >
-            {formatPriceID(product.price)}
+            {formatRp(item.price)}
           </span>
-          {product.compareAtPrice && (
+          {item.originalPrice && (
             <span className="text-neutral-400 line-through">
-              {formatPriceID(product.compareAtPrice)}
+              {formatRp(item.originalPrice)}
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-1.5 mt-2">
-          {product.variants.map((v, sIdx) => (
+          {item.colors.map((c, idx) => (
             <button
-              key={v.colorName}
+              type="button"
+              key={c.name}
               onClick={() =>
-                setActiveSwatches((prev) => ({ ...prev, [product.id]: sIdx }))
+                setSelectedColorMap((prev) => ({ ...prev, [item.id]: idx }))
               }
-              title={v.colorName}
-              style={{ backgroundColor: v.colorHex }}
+              title={c.name}
+              style={{ backgroundColor: c.hex }}
               className={`w-3 h-3 rounded-full border cursor-pointer ${
-                sIdx === idx
+                idx === colorIdx
                   ? 'ring-1 ring-offset-1 ring-[#111111] border-[#111111]'
                   : 'border-neutral-300'
               }`}
@@ -351,36 +342,37 @@ export function App() {
     );
   };
 
- const renderCarouselCard = (product: Product) => {
-    const idx = activeSwatches[product.id] ?? 0;
+  const renderCarouselSlideCard = (item: StoreItem) => {
+    const colorIdx = selectedColorMap[item.id] ?? 0;
 
     return (
-      <div key={product.id} className="flex flex-col bg-white">
+      <div key={item.id} className="flex flex-col bg-white">
         <div
-          onClick={() => openModal(product, idx)}
+          onClick={() => openItemModal(item, colorIdx)}
           className="relative aspect-square bg-[#F7F7F7] mb-2.5 cursor-pointer"
         >
-          {product.saveBadge && (
+          {item.saveLabel && (
             <span className="absolute top-2.5 left-2.5 bg-[#141414] text-white text-[10px] px-2.5 py-1 rounded-full tracking-wide">
-              {product.saveBadge}
+              {item.saveLabel}
             </span>
           )}
         </div>
-...
+
         <button
-          onClick={() => openModal(product, idx)}
+          type="button"
+          onClick={() => openItemModal(item, colorIdx)}
           className="text-center text-[11px] text-[#111111] hover:underline cursor-pointer"
         >
-          {product.name}
+          {item.title}
         </button>
 
         <div className="flex items-center justify-center gap-1.5 mt-1 text-[11px]">
           <span className="text-[#C62828] font-medium">
-            {formatShortPriceID(product.price)}
+            {formatNumberId(item.price)}
           </span>
-          {product.compareAtPrice && (
+          {item.originalPrice && (
             <span className="text-neutral-400 line-through">
-              {formatShortPriceID(product.compareAtPrice)}
+              {formatNumberId(item.originalPrice)}
             </span>
           )}
         </div>
@@ -388,22 +380,19 @@ export function App() {
     );
   };
 
-  const orderedCarousel =
-    carouselOffset === 0
-      ? carouselProducts
-      : [
-          ...carouselProducts.slice(carouselOffset),
-          ...carouselProducts.slice(0, carouselOffset),
-        ];
+  const orderedCarouselItems =
+    slideIndex === 0
+      ? carouselList
+      : [...carouselList.slice(slideIndex), ...carouselList.slice(0, slideIndex)];
 
   return (
     <div className="min-h-screen bg-white text-[#111111] rounded-none">
       {/* Top Announcement Bar */}
       <div className="bg-black text-white text-[10px] tracking-[0.22em] uppercase py-2 overflow-hidden">
         <div className="animate-marquee">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className="mx-8 whitespace-nowrap">
-              {i % 2 === 0 ? 'FREE SHIPPING' : 'SIGNORE ARCHIVE'}
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <span key={idx} className="mx-8 whitespace-nowrap">
+              {idx % 2 === 0 ? 'FREE SHIPPING' : 'SIGNORE ARCHIVE'}
             </span>
           ))}
         </div>
@@ -413,9 +402,8 @@ export function App() {
       <header className="sticky top-0 z-30 bg-white border-b border-neutral-200">
         <div className="px-4 sm:px-6 h-12 flex items-center justify-between">
           <button
-            onClick={() =>
-              knitwearRef.current?.scrollIntoView({ behavior: 'smooth' })
-            }
+            type="button"
+            onClick={() => grid1Ref.current?.scrollIntoView({ behavior: 'smooth' })}
             aria-label="Menu"
             className="p-1 hover:opacity-60 cursor-pointer"
           >
@@ -425,9 +413,9 @@ export function App() {
           <a
             href="#"
             onClick={() => {
-              setSearchQuery('');
-              setShowAllKnitwear(false);
-              setShowAllBreezewear(false);
+              setQuery('');
+              setExpandAllGrid1(false);
+              setExpandAllGrid2(false);
             }}
             className="font-serif text-lg sm:text-xl tracking-[0.14em] uppercase font-normal"
           >
@@ -436,8 +424,9 @@ export function App() {
 
           <div className="flex items-center gap-3.5">
             <button
+              type="button"
               onClick={() =>
-                breezewearRef.current?.scrollIntoView({ behavior: 'smooth' })
+                grid2Ref.current?.scrollIntoView({ behavior: 'smooth' })
               }
               aria-label="Account"
               className="p-1 hover:opacity-60 cursor-pointer"
@@ -445,21 +434,23 @@ export function App() {
               <User className="w-4 h-4 stroke-[1.5]" />
             </button>
             <button
-              onClick={() => setSearchOpen((o) => !o)}
+              type="button"
+              onClick={() => setSearchOpen((prev) => !prev)}
               aria-label="Search"
               className="p-1 hover:opacity-60 cursor-pointer"
             >
               <Search className="w-4 h-4 stroke-[1.5]" />
             </button>
             <button
-              onClick={() => setCartOpen(true)}
+              type="button"
+              onClick={() => setBagOpen(true)}
               aria-label="Bag"
               className="relative p-1 hover:opacity-60 cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4 stroke-[1.5]" />
-              {cartCount > 0 && (
+              {totalBagCount > 0 && (
                 <span className="text-[9px] font-semibold ml-0.5">
-                  {cartCount}
+                  {totalBagCount}
                 </span>
               )}
             </button>
@@ -471,14 +462,15 @@ export function App() {
             <Search className="w-3.5 h-3.5 text-neutral-400" />
             <input
               type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Search products..."
               className="w-full text-xs focus:outline-none bg-white"
             />
             <button
+              type="button"
               onClick={() => {
-                setSearchQuery('');
+                setQuery('');
                 setSearchOpen(false);
               }}
               className="text-[10px] uppercase tracking-wider text-neutral-500 cursor-pointer"
@@ -489,39 +481,38 @@ export function App() {
         )}
       </header>
 
-      {/* Hero Slot (Kosong) */}
+      {/* Empty Hero Slot */}
       <section className="h-[62vh] min-h-[340px] w-full bg-white border-b border-neutral-200" />
 
-      {/* Editorial Banner 1: TIMELESS KNITWEAR (sesuai IMG_0698) */}
-      <section className="relative h-[42vh] min-h-[250px] w-full bg-white border-b border-neutral-200">
-        <div className="h-full flex items-end p-4 sm:p-6">
-          <p className="max-w-xl text-[#111111] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
-            TIMELESS KNITWEAR — DESIGNED WITH PREMIUM MATERIALS AND A RELAXED
-            SILHOUETTE FOR A SOPHISTICATED EVERYDAY LOOK.
-          </p>
-        </div>
+      {/* Editorial Banner 1 */}
+      <section className="h-[42vh] min-h-[250px] w-full bg-white border-b border-neutral-200 flex items-end p-4 sm:p-6">
+        <p className="max-w-xl text-[#111111] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.04em] leading-snug">
+          TIMELESS KNITWEAR — DESIGNED WITH PREMIUM MATERIALS AND A RELAXED
+          SILHOUETTE FOR A SOPHISTICATED EVERYDAY LOOK.
+        </p>
       </section>
 
-      {/* Product Grid 1 + VIEW ALL (sesuai IMG_0699) */}
-      <section ref={knitwearRef} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
+      {/* Grid 1 */}
+      <section ref={grid1Ref} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {(showAllKnitwear
-            ? PRODUCTS.filter(matchesSearch)
-            : knitwearProducts.filter(matchesSearch)
-          ).map(renderGridCard)}
+          {(expandAllGrid1
+            ? ITEMS.filter(matchesQuery)
+            : knitwearList.filter(matchesQuery)
+          ).map(renderProductGridCard)}
         </div>
 
         <div className="mt-10 flex justify-center">
           <button
-            onClick={() => setShowAllKnitwear((prev) => !prev)}
+            type="button"
+            onClick={() => setExpandAllGrid1((prev) => !prev)}
             className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
           >
-            {showAllKnitwear ? 'SHOW LESS' : 'VIEW ALL'}
+            {expandAllGrid1 ? 'SHOW LESS' : 'VIEW ALL'}
           </button>
         </div>
       </section>
 
-      {/* Editorial Banner 2: BREEZEWEAR 2.0 (sesuai IMG_0700) */}
+      {/* Editorial Banner 2 */}
       <section className="h-64 sm:h-72 w-full bg-white border-t border-b border-neutral-200 flex flex-col items-center justify-center text-center text-[#111111] px-4">
         <h2 className="text-sm sm:text-base font-bold uppercase tracking-[0.06em] mb-1.5">
           BREEZEWEAR 2.0
@@ -536,36 +527,35 @@ export function App() {
         </p>
       </section>
 
-      {/* Product Grid 2 + VIEW ALL (sesuai IMG_0701) */}
-      <section
-        ref={breezewearRef}
-        className="px-4 sm:px-6 pt-6 pb-10 bg-white"
-      >
+      {/* Grid 2 */}
+      <section ref={grid2Ref} className="px-4 sm:px-6 pt-6 pb-10 bg-white">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {(showAllBreezewear
-            ? PRODUCTS.filter(matchesSearch)
-            : breezewearProducts.filter(matchesSearch)
-          ).map(renderGridCard)}
+          {(expandAllGrid2
+            ? ITEMS.filter(matchesQuery)
+            : breezewearList.filter(matchesQuery)
+          ).map(renderProductGridCard)}
         </div>
 
         <div className="mt-10 flex justify-center">
           <button
-            onClick={() => setShowAllBreezewear((prev) => !prev)}
+            type="button"
+            onClick={() => setExpandAllGrid2((prev) => !prev)}
             className="bg-[#111111] text-white text-[10px] font-semibold uppercase tracking-[0.16em] px-8 py-3 hover:bg-neutral-800 cursor-pointer"
           >
-            {showAllBreezewear ? 'SHOW LESS' : 'VIEW ALL'}
+            {expandAllGrid2 ? 'SHOW LESS' : 'VIEW ALL'}
           </button>
         </div>
       </section>
 
-      {/* Banner Slot Kosong (sesuai IMG_0702) */}
+      {/* Empty Banner Slot 3 */}
       <section className="h-56 sm:h-72 w-full bg-white border-t border-b border-neutral-200" />
 
-      {/* Carousel Section (sesuai IMG_0703) */}
+      {/* Carousel Section */}
       <section className="px-4 sm:px-6 py-8 bg-white">
         <div className="mb-4">
           <button
-            onClick={() => setShowAllKnitwear(true)}
+            type="button"
+            onClick={() => setExpandAllGrid1(true)}
             className="inline-flex items-center gap-2 text-xs text-[#111111] hover:opacity-65 cursor-pointer"
           >
             <span>View all</span>
@@ -574,7 +564,7 @@ export function App() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
-          {orderedCarousel.filter(matchesSearch).map(renderCarouselCard)}
+          {orderedCarouselItems.filter(matchesQuery).map(renderCarouselSlideCard)}
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-4">
@@ -583,16 +573,17 @@ export function App() {
               className="h-full bg-[#333333] transition-all duration-300"
               style={{
                 width: '32%',
-                marginLeft: `${(carouselOffset / Math.max(carouselProducts.length, 1)) * 68}%`,
+                marginLeft: `${(slideIndex / Math.max(carouselList.length, 1)) * 68}%`,
               }}
             />
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() =>
-                setCarouselOffset((prev) =>
-                  prev === 0 ? carouselProducts.length - 1 : prev - 1
+                setSlideIndex((prev) =>
+                  prev === 0 ? carouselList.length - 1 : prev - 1
                 )
               }
               aria-label="Previous items"
@@ -601,10 +592,9 @@ export function App() {
               <ArrowLeft className="w-3.5 h-3.5" />
             </button>
             <button
+              type="button"
               onClick={() =>
-                setCarouselOffset(
-                  (prev) => (prev + 1) % carouselProducts.length
-                )
+                setSlideIndex((prev) => (prev + 1) % carouselList.length)
               }
               aria-label="Next items"
               className="w-7 h-7 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-600 hover:text-black hover:border-neutral-400 cursor-pointer"
@@ -615,7 +605,7 @@ export function App() {
         </div>
       </section>
 
-      {/* Shipping & Order Confirmation (sesuai IMG_0704) */}
+      {/* Shipping & Order Confirmation */}
       <section className="px-4 sm:px-6 pt-8 pb-10 text-xs leading-relaxed text-[#222222] max-w-2xl space-y-4 bg-white">
         <p className="font-bold uppercase tracking-[0.03em] text-[#111111]">
           SHIPPING &amp; ORDER CONFIRMATION
@@ -644,7 +634,7 @@ export function App() {
         </p>
       </section>
 
-      {/* Footer Instagram (sesuai IMG_0704) */}
+      {/* Footer */}
       <footer className="px-4 sm:px-6 pb-8 pt-2 bg-white">
         <a
           href="#"
@@ -671,12 +661,13 @@ export function App() {
         </a>
       </footer>
 
-      {/* Product Detail Modal */}
-      {selectedProduct && (
+      {/* Product Modal */}
+      {activeItem && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 border border-neutral-200 relative">
             <button
-              onClick={() => setSelectedProduct(null)}
+              type="button"
+              onClick={() => setActiveItem(null)}
               aria-label="Close modal"
               className="absolute top-2.5 right-2.5 z-10 w-7 h-7 bg-white flex items-center justify-center border border-neutral-200 cursor-pointer"
             >
@@ -688,40 +679,35 @@ export function App() {
             <div className="p-6 flex flex-col justify-between bg-white">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.06em] mb-1.5">
-                  {selectedProduct.name}
+                  {activeItem.title}
                 </h3>
                 <div className="flex items-center gap-2 text-xs mb-3">
                   <span
                     className={
-                      selectedProduct.compareAtPrice
-                        ? 'text-[#C62828] font-medium'
-                        : ''
+                      activeItem.originalPrice ? 'text-[#C62828] font-medium' : ''
                     }
                   >
-                    {formatPriceID(selectedProduct.price)}
+                    {formatRp(activeItem.price)}
                   </span>
-                  {selectedProduct.compareAtPrice && (
+                  {activeItem.originalPrice && (
                     <span className="text-neutral-400 line-through">
-                      {formatPriceID(selectedProduct.compareAtPrice)}
+                      {formatRp(activeItem.originalPrice)}
                     </span>
                   )}
                 </div>
 
-                <p className="text-xs text-neutral-600 mb-4">
-                  {selectedProduct.description}
-                </p>
-
                 <p className="text-[10px] uppercase tracking-[0.14em] mb-1.5">
-                  COLOR: {selectedProduct.variants[modalSwatchIdx].colorName}
+                  COLOR: {activeItem.colors[modalColorIdx].name}
                 </p>
                 <div className="flex items-center gap-2 mb-4">
-                  {selectedProduct.variants.map((v, idx) => (
+                  {activeItem.colors.map((c, idx) => (
                     <button
-                      key={v.colorName}
-                      onClick={() => setModalSwatchIdx(idx)}
-                      style={{ backgroundColor: v.colorHex }}
+                      type="button"
+                      key={c.name}
+                      onClick={() => setModalColorIdx(idx)}
+                      style={{ backgroundColor: c.hex }}
                       className={`w-4 h-4 rounded-full border cursor-pointer ${
-                        idx === modalSwatchIdx
+                        idx === modalColorIdx
                           ? 'ring-1 ring-offset-2 ring-[#111111]'
                           : 'border-neutral-300'
                       }`}
@@ -733,8 +719,9 @@ export function App() {
                   SIZE
                 </p>
                 <div className="flex flex-wrap gap-1.5 mb-6">
-                  {selectedProduct.sizes.map((sz) => (
+                  {activeItem.sizes.map((sz) => (
                     <button
+                      type="button"
                       key={sz}
                       onClick={() => setModalSize(sz)}
                       className={`px-3 py-1.5 text-[10px] uppercase border cursor-pointer ${
@@ -750,38 +737,40 @@ export function App() {
               </div>
 
               <button
-                disabled={selectedProduct.soldOut}
+                type="button"
+                disabled={activeItem.soldOut}
                 onClick={() =>
-                  addToCart(
-                    selectedProduct,
-                    selectedProduct.variants[modalSwatchIdx],
+                  handleAddToBag(
+                    activeItem,
+                    activeItem.colors[modalColorIdx],
                     modalSize
                   )
                 }
                 className={`w-full py-3 text-[10px] font-bold uppercase tracking-[0.16em] ${
-                  selectedProduct.soldOut
+                  activeItem.soldOut
                     ? 'bg-neutral-200 text-neutral-500 cursor-not-allowed'
                     : 'bg-[#111111] text-white hover:bg-neutral-800 cursor-pointer'
                 }`}
               >
-                {selectedProduct.soldOut ? 'SOLD OUT' : 'ADD TO BAG'}
+                {activeItem.soldOut ? 'SOLD OUT' : 'ADD TO BAG'}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Slide-Over Bag Drawer */}
-      {cartOpen && (
+      {/* Bag Drawer */}
+      {bagOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 flex justify-end">
           <div className="bg-white w-full max-w-sm h-full flex flex-col justify-between p-5 border-l border-neutral-200">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
                 <span className="text-[11px] font-bold uppercase tracking-[0.16em]">
-                  BAG ({cartCount})
+                  BAG ({totalBagCount})
                 </span>
                 <button
-                  onClick={() => setCartOpen(false)}
+                  type="button"
+                  onClick={() => setBagOpen(false)}
                   aria-label="Close bag"
                   className="p-1 cursor-pointer"
                 >
@@ -789,35 +778,37 @@ export function App() {
                 </button>
               </div>
 
-              {cart.length === 0 ? (
+              {bag.length === 0 ? (
                 <p className="text-xs text-neutral-500 py-14 text-center">
                   Your bag is empty.
                 </p>
               ) : (
                 <div className="divide-y divide-neutral-200 max-h-[65vh] overflow-y-auto mt-2">
-                  {cart.map((item) => (
-                    <div key={item.key} className="py-3 flex gap-3">
+                  {bag.map((entry) => (
+                    <div key={entry.id} className="py-3 flex gap-3">
                       <div className="w-14 h-16 bg-[#F7F7F7] shrink-0" />
                       <div className="flex-1">
                         <p className="text-[11px] font-medium uppercase">
-                          {item.product.name}
+                          {entry.item.title}
                         </p>
                         <p className="text-[10px] text-neutral-500">
-                          {item.variant.colorName} / {item.size}
+                          {entry.color.name} / {entry.size}
                         </p>
                         <p className="text-[11px] mt-1">
-                          {formatPriceID(item.product.price * item.quantity)}
+                          {formatRp(entry.item.price * entry.qty)}
                         </p>
                         <div className="flex items-center gap-2 mt-1.5">
                           <button
-                            onClick={() => changeQty(item.key, -1)}
+                            type="button"
+                            onClick={() => handleChangeQty(entry.id, -1)}
                             className="w-5 h-5 border border-neutral-300 flex items-center justify-center cursor-pointer"
                           >
                             <Minus className="w-2.5 h-2.5" />
                           </button>
-                          <span className="text-[11px]">{item.quantity}</span>
+                          <span className="text-[11px]">{entry.qty}</span>
                           <button
-                            onClick={() => changeQty(item.key, 1)}
+                            type="button"
+                            onClick={() => handleChangeQty(entry.id, 1)}
                             className="w-5 h-5 border border-neutral-300 flex items-center justify-center cursor-pointer"
                           >
                             <Plus className="w-2.5 h-2.5" />
@@ -830,18 +821,15 @@ export function App() {
               )}
             </div>
 
-            {cart.length > 0 && (
+            {bag.length > 0 && (
               <div className="pt-4 border-t border-neutral-200">
                 <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] mb-3">
                   <span>SUBTOTAL</span>
-                  <span className="font-semibold">
-                    {formatPriceID(cartSubtotal)}
-                  </span>
+                  <span className="font-semibold">{formatRp(bagSubtotal)}</span>
                 </div>
                 <button
-                  onClick={() =>
-                    alert(`Checkout: ${formatPriceID(cartSubtotal)}`)
-                  }
+                  type="button"
+                  onClick={() => alert(`Checkout: ${formatRp(bagSubtotal)}`)}
                   className="w-full bg-[#111111] text-white text-[10px] font-bold uppercase tracking-[0.18em] py-3 hover:bg-neutral-800 cursor-pointer"
                 >
                   CHECKOUT
@@ -855,4 +843,4 @@ export function App() {
   );
 }
 
-export default App; 
+export default App;
