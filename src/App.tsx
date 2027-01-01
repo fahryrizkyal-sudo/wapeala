@@ -93,7 +93,10 @@ function makeSampleSvg(label: string, variant: number, bg: string) {
 }
 
 const HERO_SAMPLE_IMAGE = makeSampleSvg('WAPEALA 2027', 1, '#ededeb');
-
+const CATEGORY_IMAGE_OVERRIDES: Record<string, string> = {
+  'kaos-1': '/merch/kaos-01.jpg',
+  'polo-shirt-1': '/merch/kaos-01.jpg',
+};
 const PRODUCTS: Product[] = SHOP_CATEGORIES.flatMap((category, catIdx) => {
   const sizes = ONE_SIZE_CATEGORIES.has(category) ? ['UNIQUE'] : SIZES;
   const basePrice = 45 + (catIdx % 6) * 20;
