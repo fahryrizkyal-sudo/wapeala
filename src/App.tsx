@@ -184,7 +184,6 @@ export function App() {
 
   const latestTrackRef = useRef<HTMLDivElement | null>(null);
   const catTrackRef = useRef<HTMLDivElement | null>(null);
-  const catalogRef = useRef<HTMLElement | null>(null);
   const helpRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -341,7 +340,8 @@ export function App() {
   };
 
   const latestProducts = useMemo(() => {
-    const ids = [
+    const q = searchQuery.trim().toLowerCase();
+    const base = [
       'kaos-1',
       'polo-shirt-1',
       'jaket-windbreaker-1',
@@ -349,8 +349,15 @@ export function App() {
       'tumbler-1',
       'totebag-1',
     ];
-    return PRODUCTS.filter((p) => ids.includes(p.id));
-  }, []);
+    const items = selectedCategory
+      ? PRODUCTS.filter((p) => p.category === selectedCategory)
+      : PRODUCTS.filter((p) => base.includes(p.id));
+    if (!q) return items;
+    return items.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+    );
+  }, [selectedCategory, searchQuery]);
 
   const accessoryCards = useMemo(() => {
     const mapping = [
@@ -368,17 +375,6 @@ export function App() {
     });
   }, []);
 
-  const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return PRODUCTS.filter((p) => {
-      const matchCat = selectedCategory ? p.category === selectedCategory : true;
-      const matchQuery = q
-        ? p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
-        : true;
-      return matchCat && matchQuery;
-    });
-  }, [selectedCategory, searchQuery]);
-
   const scrollTrack = (ref: React.RefObject<HTMLDivElement | null>, dir: -1 | 1) => {
     ref.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
   };
@@ -386,7 +382,7 @@ export function App() {
   const jumpToCategory = (category: string | null) => {
     setSelectedCategory(category);
     setAllCatOpen(false);
-    catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    latestTrackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const activeHero = heroSlides[heroSlide];
@@ -555,7 +551,7 @@ export function App() {
 
             <div className="hidden lg:flex items-center gap-4 border-l border-[#e5e5e7] pl-4 shrink-0 text-[#6e6e73]">
               <button type="button" onClick={() => jumpToCategory(null)} className="hover:text-[#1d1d1f] cursor-pointer">
-                Katalog
+                Terbaru
               </button>
               <button type="button" onClick={() => helpRef.current?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-[#1d1d1f] cursor-pointer">
                 Bantuan
@@ -646,7 +642,6 @@ export function App() {
           </div>
         </div>
 
-        {/* Floating Indicator Dots */}
         <div className="max-w-fit mx-auto bg-white rounded-full px-4 py-2 shadow-lg flex items-center gap-2">
           {heroSlides.map((_, idx) => (
             <button
@@ -725,9 +720,23 @@ export function App() {
 
       {/* Carousel "Cek yang terbaru." */}
       <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-8">
-        <h2 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#1d1d1f] mb-5">
-          Cek yang terbaru.
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h2 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#1d1d1f]">
+            {selectedCategory ? `${selectedCategory}.` : 'Cek yang terbaru.'}
+          </h2>
+          {(selectedCategory || searchQuery) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory(null);
+                setSearchQuery('');
+              }}
+              className="rounded-full border border-[#d2d2d7] px-4 py-1.5 text-[12px] font-medium hover:bg-[#f5f5f7] cursor-pointer"
+            >
+              Reset filter
+            </button>
+          )}
+        </div>
 
         <div className="relative">
           <button
@@ -1052,104 +1061,151 @@ export function App() {
         </div>
       </section>
 
-      {/* Full Catalog Grid */}
-      <section
-        ref={catalogRef}
-        className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-12 scroll-mt-24"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-[24px] font-bold tracking-tight text-[#1d1d1f]">
-              {selectedCategory ?? (searchQuery ? `Hasil "${searchQuery}"` : 'Katalog Lengkap')}
-            </h2>
-            <p className="text-[13px] text-[#6e6e73]">{filteredProducts.length} produk tersedia</p>
+      {/* Footer 5-Kolom Ala iBox */}
+      <footer className="mt-auto border-t border-[#e5e5e7] bg-white px-4 sm:px-6 pt-12 pb-8 text-[#424245]">
+        <div className="max-w-[1280px] mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 pb-10 border-b border-[#e5e5e7]">
+            <div>
+              <h4 className="text-[13px] font-bold text-[#1d1d1f] mb-4">Belanja</h4>
+              <ul className="space-y-2.5 text-[12px]">
+                {['KAOS', 'POLO SHIRT', 'JAKET WINDBREAKER', 'TUMBLER', 'TOTEBAG', 'LANYARD'].map((cat) => (
+                  <li key={cat}>
+                    <button
+                      type="button"
+                      onClick={() => jumpToCategory(cat)}
+                      className="hover:text-[#0071e3] transition-colors cursor-pointer"
+                    >
+                      {cat}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-[13px] font-bold text-[#1d1d1f] mb-4">Layanan</h4>
+              <ul className="space-y-2.5 text-[12px]">
+                <li>
+                  <button type="button" onClick={() => helpRef.current?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-[#0071e3] cursor-pointer">
+                    Layanan Pelanggan
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => setBagOpen(true)} className="hover:text-[#0071e3] cursor-pointer">
+                    Rekap Divisi
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => setBagOpen(true)} className="hover:text-[#0071e3] cursor-pointer">
+                    Nota Otomatis (.docx)
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => setBagOpen(true)} className="hover:text-[#0071e3] cursor-pointer">
+                    Pickup Sekretariat
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-[13px] font-bold text-[#1d1d1f] mb-4">Tentang WAPEALA</h4>
+              <ul className="space-y-2.5 text-[12px]">
+                <li><a href="#" className="hover:text-[#0071e3]">Tentang Kami</a></li>
+                <li>
+                  <button type="button" onClick={() => helpRef.current?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-[#0071e3] cursor-pointer">
+                    Hubungi Kami
+                  </button>
+                </li>
+                <li><a href="mailto:wapeala@example.com" className="hover:text-[#0071e3]">Pertanyaan Umum (FAQ)</a></li>
+                <li>
+                  <button type="button" onClick={() => helpRef.current?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-[#0071e3] cursor-pointer">
+                    Lokasi Desk
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-[13px] font-bold text-[#1d1d1f] mb-4">Kebijakan</h4>
+              <ul className="space-y-2.5 text-[12px]">
+                <li><a href="#" className="hover:text-[#0071e3]">Kebijakan Pengiriman</a></li>
+                <li><a href="#" className="hover:text-[#0071e3]">Kebijakan Pembayaran</a></li>
+                <li><a href="#" className="hover:text-[#0071e3]">Kebijakan Privasi</a></li>
+                <li>
+                  <button type="button" onClick={handleGoogleLogin} className="hover:text-[#0071e3] cursor-pointer">
+                    Akun Saya
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-[13px] font-bold text-[#1d1d1f] mb-4">Official Merch</h4>
+              <div className="inline-flex items-center gap-2 rounded-lg border border-[#1d1d1f] px-3 py-2">
+                <span className="w-7 h-7 rounded-full overflow-hidden border border-[#d2d2d7] bg-white flex items-center justify-center shrink-0">
+                  <img
+                    src={WAPEALA_LOGO_SRC}
+                    alt="WAPEALA"
+                    className="w-full h-full object-cover scale-125"
+                  />
+                </span>
+                <div className="leading-tight">
+                  <p className="text-[11px] font-bold text-[#1d1d1f]">WAPEALA</p>
+                  <p className="text-[10px] text-[#6e6e73]">Merch 2027</p>
+                </div>
+              </div>
+              <p className="mt-3 text-[11px] text-[#6e6e73]">
+                Authorized Merchandise Desk
+              </p>
+            </div>
           </div>
-          {(selectedCategory || searchQuery) && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory(null);
-                setSearchQuery('');
-              }}
-              className="rounded-full border border-[#d2d2d7] px-4 py-1.5 text-[12px] font-medium hover:bg-[#f5f5f7] cursor-pointer"
-            >
-              Reset filter
-            </button>
-          )}
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {filteredProducts.map((product) => {
-            const activeSize = selectedSizes[product.id] || product.sizes[0];
-            return (
-              <article
-                key={product.id}
-                className="rounded-2xl border border-[#e5e5e7] bg-white p-5 flex flex-col justify-between"
-              >
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewProduct(product)}
-                    className="w-full aspect-square rounded-xl bg-[#f9f9fb] overflow-hidden flex items-center justify-center cursor-pointer"
-                  >
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                  <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider text-[#6e6e73]">
-                    {product.category}
-                  </p>
-                  <h3 className="mt-0.5 text-[15px] font-bold text-[#1d1d1f]">
-                    {product.name}
-                  </h3>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {product.sizes.map((sz) => (
-                      <button
-                        type="button"
-                        key={sz}
-                        onClick={() => handleSelectSize(product.id, sz)}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium cursor-pointer ${
-                          activeSize === sz
-                            ? 'bg-[#1d1d1f] text-white'
-                            : 'bg-[#f2f2f4] text-[#424245]'
-                        }`}
-                      >
-                        {sz}
-                      </button>
-                    ))}
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 text-[12px]">
+            <div className="space-y-2 text-[#424245]">
+              <p>Jam Layanan: 09:00 - 18:00 WIB</p>
+              <p>
+                Email:{' '}
+                <a href="mailto:wapeala@example.com" className="text-[#0071e3] hover:underline">
+                  wapeala@example.com
+                </a>
+              </p>
+              <p>Nota Otomatis: Terkirim via email setelah klik COMMANDER</p>
+            </div>
+
+            <div className="md:text-right space-y-4">
+              <div>
+                <p className="text-[12px] font-semibold text-[#1d1d1f] mb-2">
+                  Metode Pembayaran
+                </p>
+                <div className="flex flex-wrap md:justify-end gap-1.5 text-[10px] font-semibold text-[#424245]">
+                  {['QRIS', 'BCA', 'BNI', 'BRI', 'Mandiri', 'GoPay', 'OVO', 'DANA'].map((pay) => (
+                    <span key={pay} className="rounded border border-[#e5e5e7] bg-[#f9f9fb] px-2 py-0.5">
+                      {pay}
+                    </span>
+                  ))}
                 </div>
+              </div>
 
-                <div className="mt-4 pt-3 border-t border-[#f0f0f2] flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-[#1d1d1f]">
-                    {formatEuro(product.price)}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={product.soldOut}
-                    onClick={() => handleAddToCart(product)}
-                    className={`rounded-full px-4 py-1.5 text-[12px] font-semibold ${
-                      product.soldOut
-                        ? 'bg-[#e5e5e7] text-[#86868b] cursor-not-allowed'
-                        : 'bg-[#0071e3] text-white hover:bg-[#0062c4] cursor-pointer'
-                    }`}
-                  >
-                    {product.soldOut ? 'Habis' : 'Beli sekarang'}
-                  </button>
+              <div>
+                <p className="text-[12px] font-semibold text-[#1d1d1f] mb-2">
+                  Jasa Pengiriman
+                </p>
+                <div className="flex flex-wrap md:justify-end gap-1.5 text-[10px] font-semibold text-[#424245]">
+                  {['Pickup Desk', 'JNE', 'J&T', 'GrabExpress'].map((ship) => (
+                    <span key={ship} className="rounded border border-[#e5e5e7] bg-[#f9f9fb] px-2 py-0.5">
+                      {ship}
+                    </span>
+                  ))}
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+              </div>
+            </div>
+          </div>
 
-      {/* Footer */}
-      <footer className="mt-auto border-t border-[#e5e5e7] bg-[#f5f5f7] px-4 sm:px-6 py-6 text-[12px] text-[#6e6e73]">
-        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>WAPEALA Merchandise 2027</span>
-          <span>Nota otomatis (.docx) via /api/send-receipt</span>
+          <div className="mt-8 pt-4 border-t border-[#f0f0f2] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#86868b]">
+            <span>© 2027 WAPEALA Merchandise. All rights reserved.</span>
+            <span>Nota otomatis (.docx) via /api/send-receipt</span>
+          </div>
         </div>
       </footer>
 
