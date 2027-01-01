@@ -8,6 +8,7 @@ interface Product {
   price: number;
   soldOut?: boolean;
   sizes: string[];
+  image: string;
 }
 
 interface CartLine {
@@ -79,10 +80,24 @@ function slugify(text: string) {
     .replace(/(^-|-$)/g, '');
 }
 
-// Generate 4 placeholder products (empty photo slot) for every category
+function makeSampleSvg(label: string, variant: number, bg: string) {
+  const accent = variant % 2 === 0 ? '#000000' : '#b94e3a';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+    <rect width="800" height="800" fill="${bg}"/>
+    <rect x="44" y="44" width="712" height="712" fill="none" stroke="#000000" stroke-opacity="0.14" stroke-width="2"/>
+    <circle cx="400" cy="360" r="130" fill="${accent}" fill-opacity="0.08"/>
+    <text x="400" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#000000" letter-spacing="4">${label.replace(/&/g, '&amp;')}</text>
+    <text x="400" y="415" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#888888" letter-spacing="3">SAMPLE #0${variant}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+const HERO_SAMPLE_IMAGE = makeSampleSvg('WAPEALA 2027', 1, '#ededeb');
+
 const PRODUCTS: Product[] = SHOP_CATEGORIES.flatMap((category, catIdx) => {
   const sizes = ONE_SIZE_CATEGORIES.has(category) ? ['UNIQUE'] : SIZES;
   const basePrice = 45 + (catIdx % 6) * 20;
+  const bg = catIdx % 2 === 0 ? '#f4f4f2' : '#f7f5e8';
 
   return [1, 2, 3, 4].map((num) => ({
     id: `${slugify(category)}-${num}`,
@@ -91,6 +106,7 @@ const PRODUCTS: Product[] = SHOP_CATEGORIES.flatMap((category, catIdx) => {
     price: basePrice + (num - 1) * 10,
     soldOut: num === 4 && catIdx % 3 === 0,
     sizes,
+    image: makeSampleSvg(category, num, bg),
   }));
 });
 
@@ -212,16 +228,18 @@ export function App() {
     const activeSize = selectedSizes[product.id] || product.sizes[0];
 
     return (
-      <article
-        key={product.id}
-        className="bg-[#ffffff] p-[20px] flex flex-col"
-      >
+      <article key={product.id} className="bg-[#ffffff] p-[20px] flex flex-col">
         <div
           onClick={() => setPreviewProduct(product)}
           className="relative aspect-square w-full rounded-[15px] bg-[#f4f4f2] overflow-hidden cursor-pointer flex items-center justify-center"
         >
+          <img
+            src={product.image}
+            alt={product.name}
+            className="h-full w-full object-cover"
+          />
           {product.soldOut && (
-            <span className="bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
+            <span className="absolute bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
               ÉPUISÉ
             </span>
           )}
@@ -367,7 +385,6 @@ export function App() {
           </button>
         </div>
 
-        {/* Hover Dropdown Menu untuk SHOP */}
         {shopMenuOpen && (
           <div className="w-full bg-[#ffffff] border-t border-b border-[#000000] px-6 py-6">
             <div className="max-w-[1400px] mx-auto">
@@ -418,10 +435,12 @@ export function App() {
         ref={heroRef}
         className="w-full grid grid-cols-1 md:grid-cols-2 min-h-[72vh] border-b border-[#000000]"
       >
-        <div className="bg-[#ededeb] min-h-[360px] flex items-center justify-center border-b md:border-b-0 md:border-r border-[#000000]">
-          <span className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
-            VISUEL ÉDITORIAL
-          </span>
+        <div className="bg-[#ededeb] min-h-[360px] flex items-center justify-center border-b md:border-b-0 md:border-r border-[#000000] overflow-hidden">
+          <img
+            src={HERO_SAMPLE_IMAGE}
+            alt="Wapeala Merchandise 2027 Hero Sample"
+            className="h-full w-full object-cover"
+          />
         </div>
 
         <div className="relative bg-[#f7f5e8] min-h-[360px] flex flex-col items-center justify-center p-8 text-center">
@@ -449,7 +468,7 @@ export function App() {
         </div>
       </section>
 
-      {/* 4. All Shop Categories — 4 Empty Product Slots Per Category */}
+      {/* 4. All Shop Categories */}
       <section ref={shopRef} className="w-full scroll-mt-16">
         {selectedCategory && (
           <div className="max-w-[1400px] mx-auto px-6 pt-8">
@@ -593,9 +612,14 @@ export function App() {
             </button>
 
             <div className="p-[20px] flex items-center justify-center">
-              <div className="aspect-square w-full rounded-[15px] bg-[#f4f4f2] flex items-center justify-center">
+              <div className="relative aspect-square w-full rounded-[15px] bg-[#f4f4f2] overflow-hidden flex items-center justify-center">
+                <img
+                  src={previewProduct.image}
+                  alt={previewProduct.name}
+                  className="h-full w-full object-cover"
+                />
                 {previewProduct.soldOut && (
-                  <span className="bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
+                  <span className="absolute bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
                     ÉPUISÉ
                   </span>
                 )}
@@ -685,7 +709,11 @@ export function App() {
                 <div className="divide-y divide-[#000000] max-h-[65vh] overflow-y-auto">
                   {bag.map((line) => (
                     <div key={line.key} className="py-4 flex gap-4">
-                      <div className="w-16 h-16 rounded-[15px] bg-[#f4f4f2] shrink-0" />
+                      <img
+                        src={line.product.image}
+                        alt={line.product.name}
+                        className="w-16 h-16 rounded-[15px] object-cover bg-[#f4f4f2] shrink-0"
+                      />
                       <div className="flex-1">
                         <p className="text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000]">
                           {line.product.name}
