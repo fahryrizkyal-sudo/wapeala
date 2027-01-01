@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
-import { X, Plus, Minus, ShoppingCart } from 'lucide-react';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { X, Plus, Minus, ShoppingBag, Search, ChevronRight } from 'lucide-react';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -95,23 +95,20 @@ function slugify(text: string) {
 }
 
 function makeSampleSvg(label: string, variant: number, bg: string) {
-  const accent = variant % 2 === 0 ? '#000000' : '#b94e3a';
+  const accent = variant % 2 === 0 ? '#1d1d1f' : '#b94e3a';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
     <rect width="800" height="800" fill="${bg}"/>
-    <rect x="44" y="44" width="712" height="712" fill="none" stroke="#000000" stroke-opacity="0.14" stroke-width="2"/>
-    <circle cx="400" cy="360" r="130" fill="${accent}" fill-opacity="0.08"/>
-    <text x="400" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#000000" letter-spacing="4">${label.replace(/&/g, '&amp;')}</text>
-    <text x="400" y="415" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#888888" letter-spacing="3">SAMPLE #0${variant}</text>
+    <circle cx="400" cy="360" r="150" fill="${accent}" fill-opacity="0.06"/>
+    <text x="400" y="365" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="600" fill="#1d1d1f" letter-spacing="3">${label.replace(/&/g, '&amp;')}</text>
+    <text x="400" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#6e6e73" letter-spacing="2">SERIES #0${variant}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-const HERO_SAMPLE_IMAGE = makeSampleSvg('WAPEALA 2027', 1, '#ededeb');
-
 const PRODUCTS: Product[] = SHOP_CATEGORIES.flatMap((category, catIdx) => {
   const sizes = ONE_SIZE_CATEGORIES.has(category) ? ['UNIQUE'] : SIZES;
   const basePrice = 45 + (catIdx % 6) * 20;
-  const bg = catIdx % 2 === 0 ? '#f4f4f2' : '#f7f5e8';
+  const bg = '#f5f5f7';
 
   return [1, 2, 3, 4].map((num) => {
     const id = `${slugify(category)}-${num}`;
@@ -136,9 +133,9 @@ function formatEuro(amount: number) {
 
 export function App() {
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
-  const [activeNav, setActiveNav] = useState<string>('HOME');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [shopMenuOpen, setShopMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [allCatOpen, setAllCatOpen] = useState(false);
 
   const [bag, setBag] = useState<CartLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
@@ -148,11 +145,8 @@ export function App() {
   const [authLoading, setAuthLoading] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
 
-  const heroRef = useRef<HTMLElement | null>(null);
   const shopRef = useRef<HTMLElement | null>(null);
   const contactRef = useRef<HTMLElement | null>(null);
-  const careerRef = useRef<HTMLElement | null>(null);
-  const categoryRefs = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
     if (!auth) return;
@@ -160,34 +154,6 @@ export function App() {
       setUser(currentUser);
     });
     return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    const sections: Array<{ label: string; el: HTMLElement | null }> = [
-      { label: 'HOME', el: heroRef.current },
-      { label: 'SHOP', el: shopRef.current },
-      { label: 'CONTACT', el: contactRef.current },
-      { label: 'CARRER HUB', el: careerRef.current },
-    ];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) {
-          const matched = sections.find((s) => s.el === visible[0].target);
-          if (matched) setActiveNav(matched.label);
-        }
-      },
-      { rootMargin: '-18% 0px -55% 0px', threshold: [0.1, 0.25, 0.5] }
-    );
-
-    sections.forEach(({ el }) => {
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
   }, []);
 
   const handleGoogleLogin = async () => {
@@ -303,203 +269,182 @@ export function App() {
     }
   };
 
-  const handleNavClick = (label: string) => {
-    setActiveNav(label);
-    setShopMenuOpen(false);
-    if (label === 'HOME') {
-      setSelectedCategory(null);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (label === 'SHOP') {
-      setSelectedCategory(null);
-      shopRef.current?.scrollIntoView({ behavior: 'smooth' });
-    } else if (label === 'CONTACT') {
-      contactRef.current?.scrollIntoView({ behavior: 'smooth' });
-    } else if (label === 'CARRER HUB') {
-      careerRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const featuredProducts = useMemo(() => {
+    const picks = ['kaos-1', 'polo-shirt-1', 'jaket-windbreaker-1', 'totebag-1'];
+    return PRODUCTS.filter((p) => picks.includes(p.id));
+  }, []);
 
-  const handleSelectCategory = (category: string) => {
-    setActiveNav('SHOP');
+  const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return PRODUCTS.filter((p) => {
+      const matchCat = selectedCategory ? p.category === selectedCategory : true;
+      const matchQuery = q
+        ? p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+        : true;
+      return matchCat && matchQuery;
+    });
+  }, [selectedCategory, searchQuery]);
+
+  const jumpToCategory = (category: string | null) => {
     setSelectedCategory(category);
-    setShopMenuOpen(false);
-
-    setTimeout(() => {
-      const el = categoryRefs.current[category];
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 50);
+    setAllCatOpen(false);
+    shopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const renderProductCard = (product: Product) => {
     const activeSize = selectedSizes[product.id] || product.sizes[0];
-
     return (
-      <article key={product.id} className="bg-[#ffffff] p-[20px] flex flex-col">
-        <div
-          onClick={() => setPreviewProduct(product)}
-          className="relative aspect-square w-full rounded-[15px] bg-[#f4f4f2] overflow-hidden cursor-pointer flex items-center justify-center"
-        >
-          <img
-            src={product.image}
-            alt={product.name}
-            className="h-full w-full object-cover"
-          />
-          {product.soldOut && (
-            <span className="absolute bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
-              ÉPUISÉ
-            </span>
-          )}
+      <article
+        key={product.id}
+        className="group bg-[#ffffff] rounded-2xl border border-[#e5e5e7] p-4 flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:border-[#d2d2d7]"
+      >
+        <div>
+          <button
+            type="button"
+            onClick={() => setPreviewProduct(product)}
+            className="relative aspect-square w-full rounded-xl bg-[#f5f5f7] overflow-hidden flex items-center justify-center cursor-pointer"
+          >
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            {product.soldOut && (
+              <span className="absolute top-3 left-3 rounded-full bg-[#1d1d1f]/85 text-white px-3 py-1 text-[10px] font-medium uppercase tracking-wider">
+                Habis
+              </span>
+            )}
+          </button>
+
+          <p className="mt-3 text-[11px] font-medium text-[#6e6e73] uppercase tracking-wider">
+            {product.category}
+          </p>
+          <button
+            type="button"
+            onClick={() => setPreviewProduct(product)}
+            className="mt-1 text-left text-[15px] font-semibold text-[#1d1d1f] leading-snug hover:text-[#b94e3a] transition-colors cursor-pointer"
+          >
+            {product.name}
+          </button>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {product.sizes.map((size) => {
+              const isSelected = activeSize === size;
+              return (
+                <button
+                  type="button"
+                  key={size}
+                  onClick={() => handleSelectSize(product.id, size)}
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#1d1d1f] text-white'
+                      : 'bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e5e5e7]'
+                  }`}
+                >
+                  {size}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setPreviewProduct(product)}
-          className="mt-4 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000] hover:underline cursor-pointer"
-        >
-          {product.name}
-        </button>
-
-        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-[5px]">
-          {product.sizes.map((size) => {
-            const isSelected = activeSize === size;
-            return (
-              <button
-                type="button"
-                key={size}
-                onClick={() => handleSelectSize(product.id, size)}
-                className={`text-[10px] font-medium uppercase tracking-[0.039em] cursor-pointer transition-colors ${
-                  isSelected
-                    ? 'text-[#000000] underline underline-offset-4'
-                    : 'text-[#888888] hover:text-[#000000] hover:underline hover:underline-offset-4'
-                }`}
-              >
-                {size}
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="mt-1.5 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000]">
-          {formatEuro(product.price)}
-        </p>
-
-        <div className="mt-3 flex justify-center">
+        <div className="mt-4 pt-3 border-t border-[#f0f0f2] flex items-center justify-between gap-2">
+          <span className="text-[15px] font-semibold text-[#1d1d1f]">
+            {formatEuro(product.price)}
+          </span>
           <button
             type="button"
             disabled={product.soldOut}
             onClick={() => handleAddToCart(product)}
-            className={`rounded-[50px] px-[20px] py-[8px] text-[11px] font-medium uppercase tracking-[0.058em] transition-colors ${
+            className={`rounded-full px-4 py-1.5 text-[12px] font-medium transition-colors ${
               product.soldOut
-                ? 'border border-[#888888] text-[#888888] cursor-not-allowed'
-                : 'border border-[#000000] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] cursor-pointer'
+                ? 'bg-[#f5f5f7] text-[#86868b] cursor-not-allowed'
+                : 'bg-[#1d1d1f] text-white hover:bg-[#3a3a3c] cursor-pointer'
             }`}
           >
-            {product.soldOut ? 'ÉPUISÉ' : 'AJOUTER'}
+            {product.soldOut ? 'Habis' : 'Beli'}
           </button>
         </div>
       </article>
     );
   };
 
-  const visibleCategories = selectedCategory
-    ? SHOP_CATEGORIES.filter((cat) => cat === selectedCategory)
-    : SHOP_CATEGORIES;
-
-  const navItemClass = (isActive: boolean) =>
-    `text-[14px] font-medium uppercase tracking-[0.058em] rounded-[40px] px-4 py-1.5 cursor-pointer transition-colors ${
-      isActive
-        ? 'bg-[#000000]/15 text-[#000000] ring-1 ring-[#000000]/20'
-        : 'text-[#000000] hover:bg-[#000000]/8'
-    }`;
-
   return (
-    <div className="min-h-screen bg-[#ffffff] text-[#000000] flex flex-col">
-      {/* 1. Announcement Marquee Bar */}
-      <div className="w-full bg-[#000000] text-[#ffffff] py-[4px] overflow-hidden">
-        <div className="animate-marquee">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <span
-              key={i}
-              className="mx-10 text-[12px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
-            >
-              WAPEALA MERCHANDISE 2027
-            </span>
-          ))}
-        </div>
+    <div className="min-h-screen bg-[#ffffff] text-[#1d1d1f] flex flex-col">
+      {/* Announcement Strip */}
+      <div className="w-full bg-[#1d1d1f] text-white text-center py-2 px-4 text-[12px] tracking-wide">
+        WAPEALA Merchandise 2027 — Pemesanan resmi Danus PH 2026 langsung dengan nota otomatis (.docx)
       </div>
 
-      {/* 2. Main Navigation Header */}
-      <header
-        onMouseLeave={() => setShopMenuOpen(false)}
-        className="sticky top-0 z-30 w-full bg-[#ffffff] border-b border-[#000000] relative"
-      >
-        <div className="max-w-[1400px] mx-auto px-6 h-14 flex items-center justify-between">
+      {/* Main Header (iBox Style) */}
+      <header className="sticky top-0 z-30 w-full bg-white/90 backdrop-blur-md border-b border-[#e5e5e7]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          {/* Left: Circular Logo */}
           <a
             href="#"
             onClick={(e) => {
               e.preventDefault();
-              handleNavClick('HOME');
+              setSelectedCategory(null);
+              setSearchQuery('');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            aria-label="WAPEALA Merchandise"
-            className="inline-flex items-center cursor-pointer"
+            className="flex items-center gap-2.5 shrink-0 cursor-pointer"
           >
-            <span className="w-10 h-10 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-full overflow-hidden border border-[#d2d2d7] bg-white flex items-center justify-center">
               <img
                 src={WAPEALA_LOGO_SRC}
                 alt="WAPEALA Merchandise"
                 className="w-full h-full object-cover scale-125"
               />
             </span>
+            <span className="hidden sm:inline text-[15px] font-semibold tracking-tight text-[#1d1d1f]">
+              WAPEALA Store
+            </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-[14px]">
-            {(['HOME', 'SHOP', 'CONTACT', 'CARRER HUB'] as const).map((label) => {
-              if (label === 'SHOP') {
-                return (
-                  <div
-                    key={label}
-                    onMouseEnter={() => setShopMenuOpen(true)}
-                    className="relative"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => handleNavClick('SHOP')}
-                      className={navItemClass(activeNav === 'SHOP' || shopMenuOpen)}
-                    >
-                      SHOP
-                    </button>
-                  </div>
-                );
-              }
+          {/* Center: Quick Nav & Search */}
+          <div className="flex-1 max-w-md hidden md:flex items-center gap-2 bg-[#f5f5f7] rounded-full px-4 py-1.5 border border-transparent focus-within:border-[#d2d2d7] focus-within:bg-white transition-colors">
+            <Search className="w-4 h-4 text-[#86868b] shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari kaos, jaket, lanyard, tumbler..."
+              className="w-full bg-transparent text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="text-[#86868b] hover:text-[#1d1d1f] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
 
-              return (
-                <button
-                  type="button"
-                  key={label}
-                  onClick={() => handleNavClick(label)}
-                  className={navItemClass(activeNav === label)}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
+          {/* Right: Actions */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setAllCatOpen((v) => !v)}
+              className="hidden lg:inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors cursor-pointer"
+            >
+              Kategori
+            </button>
 
-          <div className="flex items-center gap-3">
             {user ? (
-              <div className="inline-flex items-center gap-2">
-                <span className="hidden sm:inline text-[11px] font-medium uppercase tracking-[0.04em] text-[#000000]">
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline text-[12px] font-medium text-[#6e6e73] max-w-[140px] truncate">
                   {user.displayName ?? user.email}
                 </span>
                 <button
                   type="button"
                   disabled={authLoading}
                   onClick={handleLogout}
-                  className="rounded-[40px] border border-[#000000] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.04em] cursor-pointer hover:bg-[#000000] hover:text-[#ffffff] transition-colors"
+                  className="rounded-full border border-[#d2d2d7] px-3.5 py-1.5 text-[12px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7] transition-colors cursor-pointer"
                 >
-                  {authLoading ? '...' : 'LOGOUT'}
+                  {authLoading ? '...' : 'Logout'}
                 </button>
               </div>
             ) : (
@@ -507,9 +452,9 @@ export function App() {
                 type="button"
                 disabled={authLoading}
                 onClick={handleGoogleLogin}
-                className="rounded-[40px] border border-[#000000] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.04em] cursor-pointer hover:bg-[#000000] hover:text-[#ffffff] transition-colors"
+                className="rounded-full border border-[#1d1d1f] px-3.5 py-1.5 text-[12px] font-medium text-[#1d1d1f] hover:bg-[#1d1d1f] hover:text-white transition-colors cursor-pointer"
               >
-                {authLoading ? '...' : 'LOGIN GOOGLE'}
+                {authLoading ? '...' : 'Login Google'}
               </button>
             )}
 
@@ -517,286 +462,299 @@ export function App() {
               type="button"
               onClick={() => setBagOpen(true)}
               aria-label="Keranjang belanja"
-              className={`inline-flex items-center gap-1.5 text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] cursor-pointer rounded-[40px] px-3 py-1.5 transition-colors ${
-                bagOpen ? 'bg-[#000000]/15 ring-1 ring-[#000000]/20' : 'hover:bg-[#000000]/8'
-              }`}
+              className="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] text-[#1d1d1f] transition-colors cursor-pointer"
             >
-              <ShoppingCart className="w-4 h-4 stroke-[1.75]" />
-              <span className="text-[12px]">{bagCount}</span>
+              <ShoppingBag className="w-4 h-4 stroke-[1.75]" />
+              {bagCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#b94e3a] text-white text-[10px] font-semibold flex items-center justify-center">
+                  {bagCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
 
-        {shopMenuOpen && (
-          <div className="w-full bg-[#ffffff] border-t border-b border-[#000000] px-6 py-6">
-            <div className="max-w-[1400px] mx-auto">
+        {/* All Categories Dropdown */}
+        {allCatOpen && (
+          <div className="w-full bg-white border-t border-[#e5e5e7] shadow-lg">
+            <div className="max-w-[1280px] mx-auto px-6 py-6">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#000000]">
-                  CATÉGORIES SHOP ({SHOP_CATEGORIES.length})
+                <span className="text-[12px] font-semibold text-[#6e6e73] uppercase tracking-wider">
+                  Semua Kategori ({SHOP_CATEGORIES.length})
                 </span>
-                {selectedCategory && (
+                <button
+                  type="button"
+                  onClick={() => jumpToCategory(null)}
+                  className="text-[12px] font-medium text-[#b94e3a] hover:underline cursor-pointer"
+                >
+                  Tampilkan semua
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                {SHOP_CATEGORIES.map((category) => (
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedCategory(null);
-                      setShopMenuOpen(false);
-                    }}
-                    className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#b94e3a] underline cursor-pointer"
+                    key={category}
+                    onClick={() => jumpToCategory(category)}
+                    className={`text-left text-[12px] rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer ${
+                      selectedCategory === category
+                        ? 'bg-[#1d1d1f] text-white'
+                        : 'text-[#1d1d1f] hover:bg-[#f5f5f7]'
+                    }`}
                   >
-                    TAMPILKAN SEMUA KATEGORI
+                    {category}
                   </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-6 gap-y-2.5">
-                {SHOP_CATEGORIES.map((category) => {
-                  const active = selectedCategory === category;
-                  return (
-                    <button
-                      type="button"
-                      key={category}
-                      onClick={() => handleSelectCategory(category)}
-                      className={`text-left text-[11px] font-medium uppercase tracking-[0.05em] py-1 cursor-pointer transition-colors ${
-                        active
-                          ? 'text-[#b94e3a] underline underline-offset-4'
-                          : 'text-[#000000] hover:text-[#888888]'
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  );
-                })}
+                ))}
               </div>
             </div>
           </div>
         )}
       </header>
 
-      {/* 3. Split Editorial Hero */}
-      <section
-        ref={heroRef}
-        className="w-full grid grid-cols-1 md:grid-cols-2 min-h-[72vh] border-b border-[#000000]"
-      >
-        <div className="bg-[#ededeb] min-h-[360px] flex items-center justify-center border-b md:border-b-0 md:border-r border-[#000000] overflow-hidden">
-          <img
-            src={HERO_SAMPLE_IMAGE}
-            alt="Wapeala Merchandise 2027 Hero Sample"
-            className="h-full w-full object-cover"
+      {/* Mobile Search Bar */}
+      <div className="md:hidden px-4 py-2.5 bg-white border-b border-[#e5e5e7]">
+        <div className="flex items-center gap-2 bg-[#f5f5f7] rounded-full px-4 py-2">
+          <Search className="w-4 h-4 text-[#86868b]" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari merchandise WAPEALA..."
+            className="w-full bg-transparent text-[13px] outline-none"
           />
         </div>
+      </div>
 
-        <div className="relative bg-[#f7f5e8] min-h-[360px] flex flex-col items-center justify-center p-8 text-center">
-          <div className="w-24 h-24 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center mb-2">
-            <img
-              src={WAPEALA_LOGO_SRC}
-              alt="WAPEALA Merchandise"
-              className="w-full h-full object-cover scale-125"
-            />
-          </div>
-          <h1 className="mt-1 text-[45px] font-bold uppercase tracking-[0.016em] text-[#b94e3a] leading-[1.15]">
-            DAHLEN
-          </h1>
-          <p className="mt-1 text-[12px] font-medium uppercase tracking-[0.08em] text-[#000000]">
-            ART CLUB
-          </p>
-
-          <div className="mt-8 md:absolute md:bottom-8 md:left-8 md:mt-0">
-            <button
-              type="button"
-              onClick={() =>
-                shopRef.current?.scrollIntoView({ behavior: 'smooth' })
-              }
-              className="rounded-[50px] border border-[#000000] bg-transparent px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors cursor-pointer"
-            >
-              VOIR
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. All Shop Categories */}
-      <section ref={shopRef} className="w-full scroll-mt-16">
-        {selectedCategory && (
-          <div className="max-w-[1400px] mx-auto px-6 pt-8">
-            <div className="flex items-center justify-between border-b border-[#000000] pb-3">
-              <span className="text-[11px] font-medium uppercase tracking-[0.06em]">
-                KATEGORI AKTIF : {selectedCategory}
-              </span>
+      {/* Hero Banner (iBox Full-Width Clean Style) */}
+      <section className="w-full bg-[#f5f5f7] border-b border-[#e5e5e7]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 md:py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+          <div className="flex flex-col items-start text-left">
+            <div className="w-16 h-16 rounded-full overflow-hidden border border-[#d2d2d7] bg-white flex items-center justify-center mb-5 shadow-xs">
+              <img
+                src={WAPEALA_LOGO_SRC}
+                alt="WAPEALA Merchandise"
+                className="w-full h-full object-cover scale-125"
+              />
+            </div>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#b94e3a]">
+              Koleksi Resmi 2027
+            </p>
+            <h1 className="mt-2 text-[36px] sm:text-[48px] font-bold tracking-tight text-[#1d1d1f] leading-[1.08]">
+              WAPEALA Merchandise.
+            </h1>
+            <p className="mt-3 text-[16px] text-[#6e6e73] max-w-md leading-relaxed">
+              Perlengkapan dan apparel resmi Danus PH 2026. Pilih produk, masuk keranjang, dan terima nota `.docx` otomatis di emailmu.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => setSelectedCategory(null)}
-                className="rounded-[50px] border border-[#000000] px-[16px] py-[6px] text-[10px] font-medium uppercase tracking-[0.06em] hover:bg-[#000000] hover:text-[#ffffff] cursor-pointer"
+                onClick={() => shopRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                className="rounded-full bg-[#1d1d1f] text-white px-6 py-2.5 text-[14px] font-medium hover:bg-[#3a3a3c] transition-colors cursor-pointer"
               >
-                TAMPILKAN SEMUA ({SHOP_CATEGORIES.length})
+                Belanja Sekarang
+              </button>
+              <button
+                type="button"
+                onClick={() => contactRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                className="inline-flex items-center gap-1 rounded-full border border-[#1d1d1f] text-[#1d1d1f] px-5 py-2.5 text-[14px] font-medium hover:bg-white transition-colors cursor-pointer"
+              >
+                Hubungi Danus <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
-        )}
 
-        {visibleCategories.map((category, idx) => {
-          const items = PRODUCTS.filter((p) => p.category === category);
-          const isCreamHeader = idx % 2 === 1;
-
-          return (
-            <section
-              key={category}
-              ref={(el) => {
-                categoryRefs.current[category] = el;
-              }}
-              className={`w-full scroll-mt-16 ${
-                idx > 0 ? 'border-t border-[#000000]' : ''
-              }`}
-            >
-              <div
-                className={`w-full px-6 py-8 border-b border-[#000000] ${
-                  isCreamHeader ? 'bg-[#f7f5e8]' : 'bg-[#ffffff]'
-                }`}
-              >
-                <div className="max-w-[1400px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <h2 className="text-[21px] sm:text-[24px] font-bold uppercase tracking-[0.053em] text-[#000000]">
-                    {category}
-                  </h2>
-                  <span className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
-                    {items.length} PRODUITS
-                  </span>
-                </div>
-              </div>
-
-              <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-[35px] pb-[35px]">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[30px]">
-                  {items.map(renderProductCard)}
-                </div>
-              </div>
-            </section>
-          );
-        })}
+          <div className="flex justify-center md:justify-end">
+            <div className="w-full max-w-md aspect-square rounded-3xl bg-white border border-[#e5e5e7] overflow-hidden shadow-xs">
+              <img
+                src="/merch/kaos-01.jpg"
+                alt="WAPEALA Featured Merch"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* 5. CONTACT Section */}
+      {/* Horizontal Category Strip */}
+      <section className="w-full bg-white border-b border-[#e5e5e7]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-5">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button
+              type="button"
+              onClick={() => jumpToCategory(null)}
+              className={`shrink-0 rounded-full px-4 py-2 text-[12px] font-medium transition-colors cursor-pointer ${
+                selectedCategory === null
+                  ? 'bg-[#1d1d1f] text-white'
+                  : 'bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e5e5e7]'
+              }`}
+            >
+              Semua ({PRODUCTS.length})
+            </button>
+            {SHOP_CATEGORIES.map((category) => (
+              <button
+                type="button"
+                key={category}
+                onClick={() => jumpToCategory(category)}
+                className={`shrink-0 rounded-full px-4 py-2 text-[12px] font-medium transition-colors cursor-pointer ${
+                  selectedCategory === category
+                    ? 'bg-[#1d1d1f] text-white'
+                    : 'bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e5e5e7]'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Section */}
+      {!selectedCategory && !searchQuery && (
+        <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-12">
+          <div className="flex items-end justify-between mb-6">
+            <div>
+              <h2 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#1d1d1f]">
+                Pilihan Teratas
+              </h2>
+              <p className="text-[14px] text-[#6e6e73] mt-0.5">
+                Koleksi favorit yang paling sering dipesan.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {featuredProducts.map(renderProductCard)}
+          </div>
+        </section>
+      )}
+
+      {/* Main Catalog Grid */}
       <section
-        ref={contactRef}
-        className="w-full bg-[#f7f5e8] border-t border-[#000000] py-14 px-6 scroll-mt-16"
+        ref={shopRef}
+        className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-12 scroll-mt-20"
       >
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#b94e3a]">
-              CONTACT
-            </p>
-            <h2 className="mt-1 text-[24px] sm:text-[33px] font-bold uppercase tracking-[0.053em] text-[#000000]">
-              WAPEALA MERCHANDISE DESK
+            <h2 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#1d1d1f]">
+              {selectedCategory ?? (searchQuery ? `Hasil "${searchQuery}"` : 'Semua Produk')}
             </h2>
-            <p className="mt-2 text-[12px] font-medium uppercase tracking-[0.04em] text-[#231f20]">
-              PEMESANAN KOLEKSI, REKAP DIVISI, DAN KONFIRMASI PENGIRIMAN.
+            <p className="text-[14px] text-[#6e6e73] mt-0.5">
+              Menampilkan {filteredProducts.length} produk
             </p>
           </div>
-          <div className="flex flex-wrap md:justify-end gap-3">
+          {(selectedCategory || searchQuery) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory(null);
+                setSearchQuery('');
+              }}
+              className="rounded-full border border-[#d2d2d7] px-4 py-1.5 text-[12px] font-medium text-[#1d1d1f] hover:bg-[#f5f5f7] cursor-pointer"
+            >
+              Reset Filter
+            </button>
+          )}
+        </div>
+
+        {filteredProducts.length === 0 ? (
+          <div className="rounded-2xl bg-[#f5f5f7] py-16 text-center">
+            <p className="text-[15px] text-[#6e6e73]">
+              Produk tidak ditemukan. Coba kata kunci atau kategori lain.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {filteredProducts.map(renderProductCard)}
+          </div>
+        )}
+      </section>
+
+      {/* Contact Strip */}
+      <section
+        ref={contactRef}
+        className="w-full bg-[#f5f5f7] border-t border-[#e5e5e7] py-12 px-4 sm:px-6 mt-auto"
+      >
+        <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <h3 className="text-[20px] font-bold text-[#1d1d1f]">
+              WAPEALA Merchandise Desk
+            </h3>
+            <p className="mt-1 text-[14px] text-[#6e6e73]">
+              Pemesanan koleksi, rekap divisi, dan konfirmasi pengiriman.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
             <a
               href="mailto:wapeala@example.com"
-              className="rounded-[50px] border border-[#000000] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors"
+              className="rounded-full border border-[#1d1d1f] px-5 py-2 text-[13px] font-medium text-[#1d1d1f] hover:bg-white transition-colors"
             >
-              EMAIL
+              Email
             </a>
             <a
               href="https://wa.me/"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-[50px] bg-[#000000] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.058em] text-[#ffffff] hover:bg-[#231f20] transition-colors"
+              className="rounded-full bg-[#1d1d1f] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#3a3a3c] transition-colors"
             >
-              WHATSAPP
+              WhatsApp
             </a>
           </div>
         </div>
       </section>
 
-      {/* 6. CARRER HUB Section */}
-      <section
-        ref={careerRef}
-        className="w-full bg-[#ffffff] border-t border-[#000000] py-14 px-6 scroll-mt-16"
-      >
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#888888]">
-              CARRER HUB
-            </p>
-            <h2 className="mt-1 text-[24px] sm:text-[33px] font-bold uppercase tracking-[0.053em] text-[#000000]">
-              RECRUITMENT &amp; DIVISION BOARD
-            </h2>
-            <p className="mt-2 text-[12px] font-medium uppercase tracking-[0.04em] text-[#231f20]">
-              SLOT ARSIP LOWONGAN, MAGANG, DAN KOLABORASI MERCHANDISE.
-            </p>
-          </div>
-          <div className="flex md:justify-end">
-            <button
-              type="button"
-              onClick={() => contactRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="rounded-[50px] border border-[#000000] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors cursor-pointer"
-            >
-              AJUKAN MINAT
-            </button>
-          </div>
+      {/* Footer */}
+      <footer className="w-full bg-white border-t border-[#e5e5e7] px-4 sm:px-6 py-5">
+        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-[#86868b]">
+          <span>© 2027 WAPEALA Merchandise. All rights reserved.</span>
+          <span>Checkout aman dengan nota otomatis (.docx)</span>
         </div>
-      </section>
-
-      {/* 7. Cookie / Legal Bar */}
-      <footer className="mt-auto w-full bg-[#000000] text-[#ffffff] px-6 py-3">
-        <p className="max-w-[1400px] mx-auto text-[11px] font-medium uppercase tracking-[0.033em] text-left">
-          WAPEALA MERCHANDISE 2027 — EN POURSUIVANT VOTRE NAVIGATION SUR CE SITE, VOUS ACCEPTEZ L&apos;UTILISATION DE COOKIES.
-        </p>
       </footer>
 
-      {/* Product Quick View Modal */}
+      {/* Quick View Modal */}
       {previewProduct && (
-        <div className="fixed inset-0 z-50 bg-[#000000]/40 flex items-center justify-center p-4">
-          <div className="bg-[#ffffff] border border-[#000000] w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 relative">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 overflow-hidden relative">
             <button
               type="button"
               onClick={() => setPreviewProduct(null)}
-              aria-label="Fermer"
-              className="absolute top-3 right-3 z-10 w-8 h-8 rounded-[50px] border border-[#000000] bg-[#ffffff] flex items-center justify-center text-[#000000] cursor-pointer"
+              aria-label="Tutup"
+              className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] flex items-center justify-center text-[#1d1d1f] cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
 
-            <div className="p-[20px] flex items-center justify-center">
-              <div className="relative aspect-square w-full rounded-[15px] bg-[#f4f4f2] overflow-hidden flex items-center justify-center">
-                <img
-                  src={previewProduct.image}
-                  alt={previewProduct.name}
-                  className="h-full w-full object-cover"
-                />
-                {previewProduct.soldOut && (
-                  <span className="absolute bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
-                    ÉPUISÉ
-                  </span>
-                )}
-              </div>
+            <div className="p-6 bg-[#f5f5f7] flex items-center justify-center">
+              <img
+                src={previewProduct.image}
+                alt={previewProduct.name}
+                className="w-full aspect-square rounded-2xl object-cover"
+              />
             </div>
 
-            <div className="p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-[#000000]">
+            <div className="p-6 flex flex-col justify-between">
               <div>
-                <div className="inline-flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center shrink-0">
+                <div className="inline-flex items-center gap-2 mb-2">
+                  <span className="w-5 h-5 rounded-full overflow-hidden border border-[#d2d2d7] bg-white flex items-center justify-center shrink-0">
                     <img
                       src={WAPEALA_LOGO_SRC}
-                      alt="WAPEALA Merchandise"
+                      alt="WAPEALA"
                       className="w-full h-full object-cover scale-125"
                     />
                   </span>
-                  <p className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-[#6e6e73]">
                     {previewProduct.category}
-                  </p>
+                  </span>
                 </div>
-                <h3 className="mt-1 text-[18px] font-bold uppercase tracking-[0.028em] text-[#000000]">
+                <h3 className="text-[20px] font-bold text-[#1d1d1f] leading-snug">
                   {previewProduct.name}
                 </h3>
-                <p className="mt-2 text-[14px] font-medium uppercase tracking-[0.04em] text-[#231f20]">
+                <p className="mt-2 text-[18px] font-semibold text-[#1d1d1f]">
                   {formatEuro(previewProduct.price)}
                 </p>
 
-                <p className="mt-6 text-[10px] font-medium uppercase tracking-[0.10em] text-[#000000]">
-                  TAILLE
+                <p className="mt-6 text-[12px] font-medium text-[#6e6e73]">
+                  Pilih Ukuran
                 </p>
-                <div className="mt-2 flex flex-wrap gap-[5px]">
+                <div className="mt-2 flex flex-wrap gap-2">
                   {previewProduct.sizes.map((size) => {
                     const active =
                       (selectedSizes[previewProduct.id] ||
@@ -806,10 +764,10 @@ export function App() {
                         type="button"
                         key={size}
                         onClick={() => handleSelectSize(previewProduct.id, size)}
-                        className={`px-3 py-1 text-[10px] font-medium uppercase tracking-[0.039em] cursor-pointer ${
+                        className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                           active
-                            ? 'text-[#000000] underline underline-offset-4'
-                            : 'text-[#888888] hover:text-[#000000]'
+                            ? 'bg-[#1d1d1f] text-white'
+                            : 'bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e5e5e7]'
                         }`}
                       >
                         {size}
@@ -823,13 +781,13 @@ export function App() {
                 type="button"
                 disabled={previewProduct.soldOut}
                 onClick={() => handleAddToCart(previewProduct)}
-                className={`mt-8 w-full rounded-[50px] px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] ${
+                className={`mt-8 w-full rounded-full py-3 text-[14px] font-medium transition-colors ${
                   previewProduct.soldOut
-                    ? 'border border-[#888888] text-[#888888] cursor-not-allowed'
-                    : 'bg-[#000000] text-[#ffffff] hover:bg-[#231f20] cursor-pointer'
+                    ? 'bg-[#f5f5f7] text-[#86868b] cursor-not-allowed'
+                    : 'bg-[#1d1d1f] text-white hover:bg-[#3a3a3c] cursor-pointer'
                 }`}
               >
-                {previewProduct.soldOut ? 'ÉPUISÉ' : 'AJOUTER AU PANIER'}
+                {previewProduct.soldOut ? 'Stok Habis' : 'Tambah ke Keranjang'}
               </button>
             </div>
           </div>
@@ -838,94 +796,42 @@ export function App() {
 
       {/* Cart Drawer */}
       {bagOpen && (
-        <div className="fixed inset-0 z-50 bg-[#000000]/40 flex justify-end">
-          <div className="bg-[#ffffff] w-full max-w-sm h-full border-l border-[#000000] flex flex-col justify-between p-6">
-            <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#000000]">
-                <span className="inline-flex items-center gap-2 text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]">
-                  <ShoppingCart className="w-4 h-4 stroke-[1.75]" />
-                  <span>({bagCount})</span>
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end">
+          <div className="bg-white w-full max-w-md h-full shadow-2xl flex flex-col justify-between p-6">
+            <div className="flex flex-col min-h-0 flex-1">
+              <div className="flex items-center justify-between pb-4 border-b border-[#e5e5e7]">
+                <span className="inline-flex items-center gap-2 text-[16px] font-bold text-[#1d1d1f]">
+                  <ShoppingBag className="w-4 h-4 stroke-[1.75]" />
+                  <span>Keranjang ({bagCount})</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setBagOpen(false)}
-                  aria-label="Fermer le panier"
-                  className="text-[#000000] cursor-pointer"
+                  aria-label="Tutup keranjang"
+                  className="w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] flex items-center justify-center text-[#1d1d1f] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {bag.length === 0 ? (
-                <p className="py-16 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#888888]">
-                  VOTRE PANIER EST VIDE.
+                <p className="py-20 text-center text-[14px] text-[#6e6e73]">
+                  Keranjang belanja masih kosong.
                 </p>
               ) : (
-                <div className="divide-y divide-[#000000] max-h-[65vh] overflow-y-auto">
+                <div className="divide-y divide-[#f0f0f2] overflow-y-auto flex-1 pr-1">
                   {bag.map((line) => (
                     <div key={line.key} className="py-4 flex gap-4">
                       <img
                         src={line.product.image}
                         alt={line.product.name}
-                        className="w-16 h-16 rounded-[15px] object-cover bg-[#f4f4f2] shrink-0"
+                        className="w-16 h-16 rounded-xl object-cover bg-[#f5f5f7] shrink-0"
                       />
-                      <div className="flex-1">
-                        <p className="text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000]">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[14px] font-semibold text-[#1d1d1f] truncate">
                           {line.product.name}
                         </p>
-                        <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.039em] text-[#888888]">
-                          TAILLE : {line.size}
+                        <p className="mt-0.5 text-[12px] text-[#6e6e73]">
+                          Ukuran: {line.size}
                         </p>
-                        <p className="mt-1 text-[12px] font-medium uppercase text-[#000000]">
-                          {formatEuro(line.product.price * line.qty)}
-                        </p>
-                        <div className="mt-2 flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleQtyChange(line.key, -1)}
-                            className="w-6 h-6 rounded-[50px] border border-[#000000] flex items-center justify-center cursor-pointer"
-                          >
-                            <Minus className="w-2.5 h-2.5" />
-                          </button>
-                          <span className="text-[12px] font-medium">
-                            {line.qty}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleQtyChange(line.key, 1)}
-                            className="w-6 h-6 rounded-[50px] border border-[#000000] flex items-center justify-center cursor-pointer"
-                          >
-                            <Plus className="w-2.5 h-2.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {bag.length > 0 && (
-              <div className="pt-4 border-t border-[#000000]">
-                <div className="flex justify-between text-[12px] font-medium uppercase tracking-[0.047em] mb-4">
-                  <span>TOTAL</span>
-                  <span>{formatEuro(bagSubtotal)}</span>
-                </div>
-                <button
-                  type="button"
-                  disabled={checkoutLoading}
-                  onClick={handleCheckout}
-                  className="w-full rounded-[50px] bg-[#000000] text-[#ffffff] px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] hover:bg-[#231f20] cursor-pointer disabled:opacity-50"
-                >
-                  {checkoutLoading ? 'MENGIRIM NOTA...' : 'COMMANDER'}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default App;
+                        <div className="mt-
