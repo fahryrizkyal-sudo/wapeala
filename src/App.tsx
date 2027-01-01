@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { X, Plus, Minus, ShoppingCart } from 'lucide-react';
 
 interface Product {
@@ -106,13 +106,41 @@ export function App() {
 
   const [bag, setBag] = useState<CartLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
-  const [newsletterOpen, setNewsletterOpen] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
   const [previewProduct, setPreviewProduct] = useState<Product | null>(null);
 
+  const heroRef = useRef<HTMLElement | null>(null);
   const shopRef = useRef<HTMLElement | null>(null);
+  const contactRef = useRef<HTMLElement | null>(null);
+  const careerRef = useRef<HTMLElement | null>(null);
   const categoryRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  useEffect(() => {
+    const sections: Array<{ label: string; el: HTMLElement | null }> = [
+      { label: 'HOME', el: heroRef.current },
+      { label: 'SHOP', el: shopRef.current },
+      { label: 'CONTACT', el: contactRef.current },
+      { label: 'CARRER HUB', el: careerRef.current },
+    ];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          const matched = sections.find((s) => s.el === visible[0].target);
+          if (matched) setActiveNav(matched.label);
+        }
+      },
+      { rootMargin: '-18% 0px -55% 0px', threshold: [0.1, 0.25, 0.5] }
+    );
+
+    sections.forEach(({ el }) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const handleSelectSize = (productId: string, size: string) => {
     setSelectedSizes((prev) => ({ ...prev, [productId]: size }));
@@ -160,8 +188,10 @@ export function App() {
     } else if (label === 'SHOP') {
       setSelectedCategory(null);
       shopRef.current?.scrollIntoView({ behavior: 'smooth' });
-    } else if (label === 'COLLECTIONS' || label === 'ARCHIVES') {
-      shopRef.current?.scrollIntoView({ behavior: 'smooth' });
+    } else if (label === 'CONTACT') {
+      contactRef.current?.scrollIntoView({ behavior: 'smooth' });
+    } else if (label === 'CARRER HUB') {
+      careerRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -170,7 +200,6 @@ export function App() {
     setSelectedCategory(category);
     setShopMenuOpen(false);
 
-    // Scroll straight to that category section
     setTimeout(() => {
       const el = categoryRefs.current[category];
       if (el) {
@@ -187,7 +216,6 @@ export function App() {
         key={product.id}
         className="bg-[#ffffff] p-[20px] flex flex-col"
       >
-        {/* Empty Photo Slot (15px radius, flat, no border, no shadow) */}
         <div
           onClick={() => setPreviewProduct(product)}
           className="relative aspect-square w-full rounded-[15px] bg-[#f4f4f2] overflow-hidden cursor-pointer flex items-center justify-center"
@@ -199,7 +227,6 @@ export function App() {
           )}
         </div>
 
-        {/* Product Name */}
         <button
           type="button"
           onClick={() => setPreviewProduct(product)}
@@ -208,7 +235,6 @@ export function App() {
           {product.name}
         </button>
 
-        {/* Inline Size Selector */}
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-[5px]">
           {product.sizes.map((size) => {
             const isSelected = activeSize === size;
@@ -229,12 +255,10 @@ export function App() {
           })}
         </div>
 
-        {/* Price */}
         <p className="mt-1.5 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000]">
           {formatEuro(product.price)}
         </p>
 
-        {/* Pill Action Button */}
         <div className="mt-3 flex justify-center">
           <button
             type="button"
@@ -257,19 +281,24 @@ export function App() {
     ? SHOP_CATEGORIES.filter((cat) => cat === selectedCategory)
     : SHOP_CATEGORIES;
 
+  const navItemClass = (isActive: boolean) =>
+    `text-[14px] font-medium uppercase tracking-[0.058em] rounded-[40px] px-4 py-1.5 cursor-pointer transition-colors ${
+      isActive
+        ? 'bg-[#000000]/15 text-[#000000] ring-1 ring-[#000000]/20'
+        : 'text-[#000000] hover:bg-[#000000]/8'
+    }`;
+
   return (
     <div className="min-h-screen bg-[#ffffff] text-[#000000] flex flex-col">
       {/* 1. Announcement Marquee Bar */}
-      <div className="w-full bg-[#000000] text-[#ffffff] py-[2px] overflow-hidden">
+      <div className="w-full bg-[#000000] text-[#ffffff] py-[4px] overflow-hidden">
         <div className="animate-marquee">
-          {Array.from({ length: 8 }).map((_, i) => (
+          {Array.from({ length: 10 }).map((_, i) => (
             <span
               key={i}
-              className="mx-10 text-[12px] font-medium uppercase tracking-[0.023em] whitespace-nowrap"
+              className="mx-10 text-[12px] font-medium uppercase tracking-[0.06em] whitespace-nowrap"
             >
-              {i % 2 === 0
-                ? 'LIVRAISON OFFERTE EN FRANCE DÈS 150€'
-                : 'VISIONNAIRE® — COLLECTION DAHLEN ART CLUB DISPONIBLE'}
+              WAPEALA MERCHANDISE 2027
             </span>
           ))}
         </div>
@@ -292,8 +321,8 @@ export function App() {
             VISIONNAIRE®
           </a>
 
-          <nav className="hidden md:flex items-center gap-[25px]">
-            {(['HOME', 'SHOP', 'COLLECTIONS', 'ARCHIVES'] as const).map((label) => {
+          <nav className="hidden md:flex items-center gap-[14px]">
+            {(['HOME', 'SHOP', 'CONTACT', 'CARRER HUB'] as const).map((label) => {
               if (label === 'SHOP') {
                 return (
                   <div
@@ -304,11 +333,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => handleNavClick('SHOP')}
-                      className={`text-[14px] font-medium uppercase tracking-[0.058em] rounded-[40px] py-1 cursor-pointer transition-opacity ${
-                        activeNav === 'SHOP' || shopMenuOpen
-                          ? 'text-[#000000] underline underline-offset-4'
-                          : 'text-[#000000] hover:opacity-60'
-                      }`}
+                      className={navItemClass(activeNav === 'SHOP' || shopMenuOpen)}
                     >
                       SHOP
                     </button>
@@ -321,11 +346,7 @@ export function App() {
                   type="button"
                   key={label}
                   onClick={() => handleNavClick(label)}
-                  className={`text-[14px] font-medium uppercase tracking-[0.058em] rounded-[40px] py-1 cursor-pointer transition-opacity ${
-                    activeNav === label
-                      ? 'text-[#000000] underline underline-offset-4'
-                      : 'text-[#000000] hover:opacity-60'
-                  }`}
+                  className={navItemClass(activeNav === label)}
                 >
                   {label}
                 </button>
@@ -333,27 +354,17 @@ export function App() {
             })}
           </nav>
 
-          <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onClick={() => {
-                setNewsletterSubmitted(false);
-                setNewsletterOpen(true);
-              }}
-              className="hidden sm:inline-block text-[12px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:underline cursor-pointer"
-            >
-              CLUB®
-            </button>
-            <button
-              type="button"
-              onClick={() => setBagOpen(true)}
-              aria-label="Keranjang belanja"
-              className="inline-flex items-center gap-1.5 text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] cursor-pointer"
-            >
-              <ShoppingCart className="w-4 h-4 stroke-[1.75]" />
-              <span className="text-[12px]">{bagCount}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setBagOpen(true)}
+            aria-label="Keranjang belanja"
+            className={`inline-flex items-center gap-1.5 text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] cursor-pointer rounded-[40px] px-3 py-1.5 transition-colors ${
+              bagOpen ? 'bg-[#000000]/15 ring-1 ring-[#000000]/20' : 'hover:bg-[#000000]/8'
+            }`}
+          >
+            <ShoppingCart className="w-4 h-4 stroke-[1.75]" />
+            <span className="text-[12px]">{bagCount}</span>
+          </button>
         </div>
 
         {/* Hover Dropdown Menu untuk SHOP */}
@@ -403,7 +414,10 @@ export function App() {
       </header>
 
       {/* 3. Split Editorial Hero */}
-      <section className="w-full grid grid-cols-1 md:grid-cols-2 min-h-[72vh] border-b border-[#000000]">
+      <section
+        ref={heroRef}
+        className="w-full grid grid-cols-1 md:grid-cols-2 min-h-[72vh] border-b border-[#000000]"
+      >
         <div className="bg-[#ededeb] min-h-[360px] flex items-center justify-center border-b md:border-b-0 md:border-r border-[#000000]">
           <span className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
             VISUEL ÉDITORIAL
@@ -436,7 +450,7 @@ export function App() {
       </section>
 
       {/* 4. All Shop Categories — 4 Empty Product Slots Per Category */}
-      <section ref={shopRef} className="w-full">
+      <section ref={shopRef} className="w-full scroll-mt-16">
         {selectedCategory && (
           <div className="max-w-[1400px] mx-auto px-6 pt-8">
             <div className="flex items-center justify-between border-b border-[#000000] pb-3">
@@ -468,7 +482,6 @@ export function App() {
                 idx > 0 ? 'border-t border-[#000000]' : ''
               }`}
             >
-              {/* Category Header Band */}
               <div
                 className={`w-full px-6 py-8 border-b border-[#000000] ${
                   isCreamHeader ? 'bg-[#f7f5e8]' : 'bg-[#ffffff]'
@@ -484,7 +497,6 @@ export function App() {
                 </div>
               </div>
 
-              {/* 4-Column Empty-Photo Product Grid */}
               <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-[35px] pb-[35px]">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[30px]">
                   {items.map(renderProductCard)}
@@ -495,35 +507,75 @@ export function App() {
         })}
       </section>
 
-      {/* 5. Vellum Cream Newsletter Module */}
-      <section className="w-full bg-[#f7f5e8] border-t border-[#000000] py-12 px-6">
-        <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      {/* 5. CONTACT Section */}
+      <section
+        ref={contactRef}
+        className="w-full bg-[#f7f5e8] border-t border-[#000000] py-14 px-6 scroll-mt-16"
+      >
+        <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div>
-            <p className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#b94e3a]">
-              VISIONNAIRE CLUB®
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#b94e3a]">
+              CONTACT
             </p>
-            <p className="mt-1 text-[18px] font-medium uppercase tracking-[0.028em] text-[#000000]">
-              ABONNEZ-VOUS À NOTRE NEWSLETTER
+            <h2 className="mt-1 text-[24px] sm:text-[33px] font-bold uppercase tracking-[0.053em] text-[#000000]">
+              WAPEALA MERCHANDISE DESK
+            </h2>
+            <p className="mt-2 text-[12px] font-medium uppercase tracking-[0.04em] text-[#231f20]">
+              PEMESANAN KOLEKSI, REKAP DIVISI, DAN KONFIRMASI PENGIRIMAN.
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setNewsletterSubmitted(false);
-              setNewsletterOpen(true);
-            }}
-            className="rounded-[50px] border border-[#000000] px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors cursor-pointer"
-          >
-            S&apos;INSCRIRE
-          </button>
+          <div className="flex flex-wrap md:justify-end gap-3">
+            <a
+              href="mailto:wapeala@example.com"
+              className="rounded-[50px] border border-[#000000] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors"
+            >
+              EMAIL
+            </a>
+            <a
+              href="https://wa.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-[50px] bg-[#000000] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.058em] text-[#ffffff] hover:bg-[#231f20] transition-colors"
+            >
+              WHATSAPP
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* 6. Cookie Consent Bar */}
+      {/* 6. CARRER HUB Section */}
+      <section
+        ref={careerRef}
+        className="w-full bg-[#ffffff] border-t border-[#000000] py-14 px-6 scroll-mt-16"
+      >
+        <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#888888]">
+              CARRER HUB
+            </p>
+            <h2 className="mt-1 text-[24px] sm:text-[33px] font-bold uppercase tracking-[0.053em] text-[#000000]">
+              RECRUITMENT &amp; DIVISION BOARD
+            </h2>
+            <p className="mt-2 text-[12px] font-medium uppercase tracking-[0.04em] text-[#231f20]">
+              SLOT ARSIP LOWONGAN, MAGANG, DAN KOLABORASI MERCHANDISE.
+            </p>
+          </div>
+          <div className="flex md:justify-end">
+            <button
+              type="button"
+              onClick={() => contactRef.current?.scrollIntoView({ behavior: 'smooth' })}
+              className="rounded-[50px] border border-[#000000] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors cursor-pointer"
+            >
+              AJUKAN MINAT
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Cookie / Legal Bar */}
       <footer className="mt-auto w-full bg-[#000000] text-[#ffffff] px-6 py-3">
         <p className="max-w-[1400px] mx-auto text-[11px] font-medium uppercase tracking-[0.033em] text-left">
-          EN POURSUIVANT VOTRE NAVIGATION SUR CE SITE, VOUS ACCEPTEZ L&apos;UTILISATION DE COOKIES AFIN D&apos;AMÉLIORER VOTRE EXPÉRIENCE.
+          WAPEALA MERCHANDISE 2027 — EN POURSUIVANT VOTRE NAVIGATION SUR CE SITE, VOUS ACCEPTEZ L&apos;UTILISATION DE COOKIES.
         </p>
       </footer>
 
@@ -600,62 +652,6 @@ export function App() {
               >
                 {previewProduct.soldOut ? 'ÉPUISÉ' : 'AJOUTER AU PANIER'}
               </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Newsletter Modal */}
-      {newsletterOpen && (
-        <div className="fixed inset-0 z-50 bg-[#000000]/40 flex items-center justify-center p-4">
-          <div className="bg-[#ffffff] w-full max-w-md border border-[#000000]">
-            <div className="px-6 py-4 border-b border-[#000000] flex items-center justify-between">
-              <span className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#b94e3a]">
-                VISIONNAIRE CLUB®
-              </span>
-              <button
-                type="button"
-                onClick={() => setNewsletterOpen(false)}
-                aria-label="Fermer"
-                className="text-[14px] text-[#000000] cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="p-6">
-              <h3 className="text-[18px] font-medium uppercase tracking-[0.028em] text-[#000000]">
-                ABONNEZ-VOUS À NOTRE NEWSLETTER
-              </h3>
-
-              {newsletterSubmitted ? (
-                <p className="mt-4 text-[12px] font-medium uppercase tracking-[0.047em] text-[#231f20]">
-                  MERCI POUR VOTRE INSCRIPTION AU VISIONNAIRE CLUB®.
-                </p>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (newsletterEmail.trim()) setNewsletterSubmitted(true);
-                  }}
-                  className="mt-6 flex items-center justify-between border-b border-[#000000] pb-2"
-                >
-                  <input
-                    type="email"
-                    required
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    placeholder="VOTRE ADRESSE E-MAIL"
-                    className="w-full bg-transparent px-[15px] text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000] placeholder:text-[#888888] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000] hover:underline cursor-pointer shrink-0"
-                  >
-                    VALIDER
-                  </button>
-                </form>
-              )}
             </div>
           </div>
         </div>
