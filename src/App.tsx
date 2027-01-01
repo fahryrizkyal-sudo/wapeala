@@ -5,7 +5,6 @@ interface Product {
   id: string;
   name: string;
   category: string;
-  collection: 'nouveautes' | 'archives';
   price: number;
   soldOut?: boolean;
   sizes: string[];
@@ -49,94 +48,58 @@ const SHOP_CATEGORIES = [
   'VEST',
 ] as const;
 
-const PRODUCTS: Product[] = [
-  // Row 1 — HOME / Catalogue Utama
-  {
-    id: 'dahlen-hoodie-cream',
-    name: 'HOODIE DAHLEN ART CLUB',
-    category: 'JAKET WINDBREAKER',
-    collection: 'nouveautes',
-    price: 165,
-    sizes: SIZES,
-  },
-  {
-    id: 'visionnaire-tee-obsidian',
-    name: 'T-SHIRT VISIONNAIRE® GALLERY',
-    category: 'KAOS',
-    collection: 'nouveautes',
-    price: 75,
-    sizes: SIZES,
-  },
-  {
-    id: 'cargo-pant-charcoal',
-    name: 'PANTALON CARGO STUDIO',
-    category: 'VEST',
-    collection: 'nouveautes',
-    price: 195,
-    soldOut: true,
-    sizes: SIZES,
-  },
-  {
-    id: 'knit-sweater-rust',
-    name: 'PULL EN MAILLE DAHLEN',
-    category: 'BASELAYER / JERSEY',
-    collection: 'nouveautes',
-    price: 150,
-    sizes: SIZES,
-  },
+const ONE_SIZE_CATEGORIES = new Set<string>([
+  'BUFF',
+  'CANGKIR',
+  'KALENDER DINDING',
+  'KALENDER MEJA',
+  'STIKER PER DIVISI',
+  'SLAYER',
+  'TUMBLER',
+  'PAYUNG',
+  'KOREK ZIPPO',
+  'KEYCHAIN',
+  'TOTEBAG',
+  'TOPI',
+  'POUCH BAG',
+  'PAPER BAG',
+  'E-MONEY',
+  'BUKU AGENDA / NOTES BOOK',
+  'LANYARD',
+  'ID CARD',
+  'PULPEN / BOLPOIN',
+  'GELAS KACA',
+  'TOPI RIMBA',
+]);
 
-  // Row 2 — ARCHIVES / COLLECTIONS
-  {
-    id: 'jacket-atelier-noir',
-    name: 'VESTE ATELIER NOIRE',
-    category: 'VEST',
-    collection: 'archives',
-    price: 260,
-    soldOut: true,
-    sizes: SIZES,
-  },
-  {
-    id: 'crewneck-vellum',
-    name: 'SWEATSHIRT VELLUM ÉDITION',
-    category: 'POLO SHIRT',
-    collection: 'archives',
-    price: 140,
-    sizes: SIZES,
-  },
-  {
-    id: 'cap-art-club',
-    name: 'CASQUETTE ART CLUB®',
-    category: 'TOPI',
-    collection: 'archives',
-    price: 55,
-    sizes: ['UNIQUE'],
-  },
-  {
-    id: 'denim-overshirt-raw',
-    name: 'SURCHEMISE DENIM BRUT',
-    category: 'TOTEBAG',
-    collection: 'archives',
-    price: 210,
-    sizes: SIZES,
-  },
-];
+function slugify(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+// Generate 4 placeholder products (empty photo slot) for every category
+const PRODUCTS: Product[] = SHOP_CATEGORIES.flatMap((category, catIdx) => {
+  const sizes = ONE_SIZE_CATEGORIES.has(category) ? ['UNIQUE'] : SIZES;
+  const basePrice = 45 + (catIdx % 6) * 20;
+
+  return [1, 2, 3, 4].map((num) => ({
+    id: `${slugify(category)}-${num}`,
+    name: `${category} 0${num}`,
+    category,
+    price: basePrice + (num - 1) * 10,
+    soldOut: num === 4 && catIdx % 3 === 0,
+    sizes,
+  }));
+});
 
 function formatEuro(amount: number) {
   return `${amount.toFixed(2).replace('.', ',')} €`;
 }
 
 export function App() {
-  const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({
-    'dahlen-hoodie-cream': 'M',
-    'visionnaire-tee-obsidian': 'L',
-    'cargo-pant-charcoal': 'M',
-    'knit-sweater-rust': 'L',
-    'jacket-atelier-noir': 'M',
-    'crewneck-vellum': 'L',
-    'cap-art-club': 'UNIQUE',
-    'denim-overshirt-raw': 'L',
-  });
-
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [activeNav, setActiveNav] = useState<string>('HOME');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [shopMenuOpen, setShopMenuOpen] = useState(false);
@@ -149,11 +112,7 @@ export function App() {
   const [previewProduct, setPreviewProduct] = useState<Product | null>(null);
 
   const shopRef = useRef<HTMLElement | null>(null);
-  const collectionsRef = useRef<HTMLElement | null>(null);
-  const archivesRef = useRef<HTMLElement | null>(null);
-
-  const nouveautesItems = PRODUCTS.filter((p) => p.collection === 'nouveautes');
-  const archiveItems = PRODUCTS.filter((p) => p.collection === 'archives');
+  const categoryRefs = useRef<Record<string, HTMLElement | null>>({});
 
   const handleSelectSize = (productId: string, size: string) => {
     setSelectedSizes((prev) => ({ ...prev, [productId]: size }));
@@ -199,33 +158,36 @@ export function App() {
       setSelectedCategory(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (label === 'SHOP') {
+      setSelectedCategory(null);
       shopRef.current?.scrollIntoView({ behavior: 'smooth' });
-    } else if (label === 'COLLECTIONS') {
-      collectionsRef.current?.scrollIntoView({ behavior: 'smooth' });
-    } else if (label === 'ARCHIVES') {
-      archivesRef.current?.scrollIntoView({ behavior: 'smooth' });
+    } else if (label === 'COLLECTIONS' || label === 'ARCHIVES') {
+      shopRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   const handleSelectCategory = (category: string) => {
     setActiveNav('SHOP');
-    setSelectedCategory((prev) => (prev === category ? null : category));
+    setSelectedCategory(category);
     setShopMenuOpen(false);
-    shopRef.current?.scrollIntoView({ behavior: 'smooth' });
+
+    // Scroll straight to that category section
+    setTimeout(() => {
+      const el = categoryRefs.current[category];
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 50);
   };
 
   const renderProductCard = (product: Product) => {
     const activeSize = selectedSizes[product.id] || product.sizes[0];
-    const isHighlighted =
-      selectedCategory !== null && product.category === selectedCategory;
 
     return (
       <article
         key={product.id}
-        className={`bg-[#ffffff] p-[20px] flex flex-col ${
-          isHighlighted ? 'outline outline-1 outline-[#000000]' : ''
-        }`}
+        className="bg-[#ffffff] p-[20px] flex flex-col"
       >
+        {/* Empty Photo Slot (15px radius, flat, no border, no shadow) */}
         <div
           onClick={() => setPreviewProduct(product)}
           className="relative aspect-square w-full rounded-[15px] bg-[#f4f4f2] overflow-hidden cursor-pointer flex items-center justify-center"
@@ -237,6 +199,7 @@ export function App() {
           )}
         </div>
 
+        {/* Product Name */}
         <button
           type="button"
           onClick={() => setPreviewProduct(product)}
@@ -245,6 +208,7 @@ export function App() {
           {product.name}
         </button>
 
+        {/* Inline Size Selector */}
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-[5px]">
           {product.sizes.map((size) => {
             const isSelected = activeSize === size;
@@ -265,10 +229,12 @@ export function App() {
           })}
         </div>
 
+        {/* Price */}
         <p className="mt-1.5 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000]">
           {formatEuro(product.price)}
         </p>
 
+        {/* Pill Action Button */}
         <div className="mt-3 flex justify-center">
           <button
             type="button"
@@ -286,6 +252,10 @@ export function App() {
       </article>
     );
   };
+
+  const visibleCategories = selectedCategory
+    ? SHOP_CATEGORIES.filter((cat) => cat === selectedCategory)
+    : SHOP_CATEGORIES;
 
   return (
     <div className="min-h-screen bg-[#ffffff] text-[#000000] flex flex-col">
@@ -392,15 +362,18 @@ export function App() {
             <div className="max-w-[1400px] mx-auto">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#000000]">
-                  CATÉGORIES SHOP
+                  CATÉGORIES SHOP ({SHOP_CATEGORIES.length})
                 </span>
                 {selectedCategory && (
                   <button
                     type="button"
-                    onClick={() => setSelectedCategory(null)}
+                    onClick={() => {
+                      setSelectedCategory(null);
+                      setShopMenuOpen(false);
+                    }}
                     className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#b94e3a] underline cursor-pointer"
                   >
-                    RESET ({selectedCategory})
+                    TAMPILKAN SEMUA KATEGORI
                   </button>
                 )}
               </div>
@@ -429,7 +402,7 @@ export function App() {
         )}
       </header>
 
-      {/* 3. Split Editorial Hero (50/50 Hard Split) */}
+      {/* 3. Split Editorial Hero */}
       <section className="w-full grid grid-cols-1 md:grid-cols-2 min-h-[72vh] border-b border-[#000000]">
         <div className="bg-[#ededeb] min-h-[360px] flex items-center justify-center border-b md:border-b-0 md:border-r border-[#000000]">
           <span className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
@@ -462,60 +435,67 @@ export function App() {
         </div>
       </section>
 
-      {/* 4. Product Grid Row 1 (HOME / SHOP) */}
-      <section
-        ref={shopRef}
-        className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-[35px] pb-[35px]"
-      >
+      {/* 4. All Shop Categories — 4 Empty Product Slots Per Category */}
+      <section ref={shopRef} className="w-full">
         {selectedCategory && (
-          <div className="mb-4 flex items-center justify-between border-b border-[#000000] pb-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em]">
-              FILTRE : {selectedCategory}
-            </span>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory(null)}
-              className="text-[10px] font-medium uppercase tracking-[0.06em] underline cursor-pointer"
-            >
-              TAMPILKAN SEMUA
-            </button>
+          <div className="max-w-[1400px] mx-auto px-6 pt-8">
+            <div className="flex items-center justify-between border-b border-[#000000] pb-3">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em]">
+                KATEGORI AKTIF : {selectedCategory}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedCategory(null)}
+                className="rounded-[50px] border border-[#000000] px-[16px] py-[6px] text-[10px] font-medium uppercase tracking-[0.06em] hover:bg-[#000000] hover:text-[#ffffff] cursor-pointer"
+              >
+                TAMPILKAN SEMUA ({SHOP_CATEGORIES.length})
+              </button>
+            </div>
           </div>
         )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[30px]">
-          {nouveautesItems.map(renderProductCard)}
-        </div>
+
+        {visibleCategories.map((category, idx) => {
+          const items = PRODUCTS.filter((p) => p.category === category);
+          const isCreamHeader = idx % 2 === 1;
+
+          return (
+            <section
+              key={category}
+              ref={(el) => {
+                categoryRefs.current[category] = el;
+              }}
+              className={`w-full scroll-mt-16 ${
+                idx > 0 ? 'border-t border-[#000000]' : ''
+              }`}
+            >
+              {/* Category Header Band */}
+              <div
+                className={`w-full px-6 py-8 border-b border-[#000000] ${
+                  isCreamHeader ? 'bg-[#f7f5e8]' : 'bg-[#ffffff]'
+                }`}
+              >
+                <div className="max-w-[1400px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h2 className="text-[21px] sm:text-[24px] font-bold uppercase tracking-[0.053em] text-[#000000]">
+                    {category}
+                  </h2>
+                  <span className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
+                    {items.length} PRODUITS
+                  </span>
+                </div>
+              </div>
+
+              {/* 4-Column Empty-Photo Product Grid */}
+              <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-[35px] pb-[35px]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[30px]">
+                  {items.map(renderProductCard)}
+                </div>
+              </div>
+            </section>
+          );
+        })}
       </section>
 
-      {/* 5. Collection Banner */}
-      <section
-        ref={collectionsRef}
-        className="w-full bg-[#f7f5e8] py-14 px-6 border-t border-b border-[#000000] flex flex-col items-center justify-center text-center"
-      >
-        <h2 className="text-[24px] sm:text-[33px] font-bold uppercase tracking-[0.053em] text-[#000000] leading-[1.15]">
-          COLLECTION ARCHIVES — ÉDITION LIMITÉE
-        </h2>
-        <button
-          type="button"
-          onClick={() =>
-            archivesRef.current?.scrollIntoView({ behavior: 'smooth' })
-          }
-          className="mt-6 rounded-[50px] bg-[#000000] text-[#ffffff] px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] hover:bg-[#231f20] transition-colors cursor-pointer"
-        >
-          VOIR
-        </button>
-      </section>
-
-      {/* 6. Product Grid Row 2 (ARCHIVES) */}
-      <section
-        ref={archivesRef}
-        className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-[35px] pb-[35px]"
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[30px]">
-          {archiveItems.map(renderProductCard)}
-        </div>
-      </section>
-
-      {/* 7. Vellum Cream Newsletter Module */}
+      {/* 5. Vellum Cream Newsletter Module */}
       <section className="w-full bg-[#f7f5e8] border-t border-[#000000] py-12 px-6">
         <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
@@ -540,7 +520,7 @@ export function App() {
         </div>
       </section>
 
-      {/* 8. Cookie Consent Bar */}
+      {/* 6. Cookie Consent Bar */}
       <footer className="mt-auto w-full bg-[#000000] text-[#ffffff] px-6 py-3">
         <p className="max-w-[1400px] mx-auto text-[11px] font-medium uppercase tracking-[0.033em] text-left">
           EN POURSUIVANT VOTRE NAVIGATION SUR CE SITE, VOUS ACCEPTEZ L&apos;UTILISATION DE COOKIES AFIN D&apos;AMÉLIORER VOTRE EXPÉRIENCE.
