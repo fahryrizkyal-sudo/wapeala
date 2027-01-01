@@ -587,7 +587,7 @@ export function App() {
 
         <div className="w-24 h-24 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center mb-2">
             <img
-              src="/wapeala-logo.jpg"
+              src="/wapeala-logo.jpeg"
               alt="WAPEALA Merchandise"
               className="w-full h-full object-cover scale-125"
             />
