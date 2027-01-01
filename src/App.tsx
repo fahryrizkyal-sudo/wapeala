@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
-import { X, Plus, Minus } from 'lucide-react';
+import { X, Plus, Minus, ShoppingCart } from 'lucide-react';
 
 interface Product {
   id: string;
   name: string;
+  category: string;
   collection: 'nouveautes' | 'archives';
   price: number;
   soldOut?: boolean;
@@ -19,11 +20,41 @@ interface CartLine {
 
 const SIZES = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
+const SHOP_CATEGORIES = [
+  'JAKET WINDBREAKER',
+  'BASELAYER / JERSEY',
+  'BUFF',
+  'KAOS',
+  'CANGKIR',
+  'KALENDER DINDING',
+  'KALENDER MEJA',
+  'POLO SHIRT',
+  'STIKER PER DIVISI',
+  'SLAYER',
+  'TUMBLER',
+  'PAYUNG',
+  'KOREK ZIPPO',
+  'KEYCHAIN',
+  'TOTEBAG',
+  'TOPI',
+  'POUCH BAG',
+  'PAPER BAG',
+  'E-MONEY',
+  'BUKU AGENDA / NOTES BOOK',
+  'LANYARD',
+  'ID CARD',
+  'PULPEN / BOLPOIN',
+  'GELAS KACA',
+  'TOPI RIMBA',
+  'VEST',
+] as const;
+
 const PRODUCTS: Product[] = [
-  // Row 1 — Nouveautés
+  // Row 1 — HOME / Catalogue Utama
   {
     id: 'dahlen-hoodie-cream',
     name: 'HOODIE DAHLEN ART CLUB',
+    category: 'JAKET WINDBREAKER',
     collection: 'nouveautes',
     price: 165,
     sizes: SIZES,
@@ -31,6 +62,7 @@ const PRODUCTS: Product[] = [
   {
     id: 'visionnaire-tee-obsidian',
     name: 'T-SHIRT VISIONNAIRE® GALLERY',
+    category: 'KAOS',
     collection: 'nouveautes',
     price: 75,
     sizes: SIZES,
@@ -38,6 +70,7 @@ const PRODUCTS: Product[] = [
   {
     id: 'cargo-pant-charcoal',
     name: 'PANTALON CARGO STUDIO',
+    category: 'VEST',
     collection: 'nouveautes',
     price: 195,
     soldOut: true,
@@ -46,15 +79,17 @@ const PRODUCTS: Product[] = [
   {
     id: 'knit-sweater-rust',
     name: 'PULL EN MAILLE DAHLEN',
+    category: 'BASELAYER / JERSEY',
     collection: 'nouveautes',
     price: 150,
     sizes: SIZES,
   },
 
-  // Row 2 — Archives / Collections
+  // Row 2 — ARCHIVES / COLLECTIONS
   {
     id: 'jacket-atelier-noir',
     name: 'VESTE ATELIER NOIRE',
+    category: 'VEST',
     collection: 'archives',
     price: 260,
     soldOut: true,
@@ -63,6 +98,7 @@ const PRODUCTS: Product[] = [
   {
     id: 'crewneck-vellum',
     name: 'SWEATSHIRT VELLUM ÉDITION',
+    category: 'POLO SHIRT',
     collection: 'archives',
     price: 140,
     sizes: SIZES,
@@ -70,6 +106,7 @@ const PRODUCTS: Product[] = [
   {
     id: 'cap-art-club',
     name: 'CASQUETTE ART CLUB®',
+    category: 'TOPI',
     collection: 'archives',
     price: 55,
     sizes: ['UNIQUE'],
@@ -77,6 +114,7 @@ const PRODUCTS: Product[] = [
   {
     id: 'denim-overshirt-raw',
     name: 'SURCHEMISE DENIM BRUT',
+    category: 'TOTEBAG',
     collection: 'archives',
     price: 210,
     sizes: SIZES,
@@ -99,7 +137,10 @@ export function App() {
     'denim-overshirt-raw': 'L',
   });
 
-  const [activeNav, setActiveNav] = useState<string>('NOUVEAUTÉS');
+  const [activeNav, setActiveNav] = useState<string>('HOME');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [shopMenuOpen, setShopMenuOpen] = useState(false);
+
   const [bag, setBag] = useState<CartLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [newsletterOpen, setNewsletterOpen] = useState(false);
@@ -153,7 +194,11 @@ export function App() {
 
   const handleNavClick = (label: string) => {
     setActiveNav(label);
-    if (label === 'NOUVEAUTÉS' || label === 'SHOP') {
+    setShopMenuOpen(false);
+    if (label === 'HOME') {
+      setSelectedCategory(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (label === 'SHOP') {
       shopRef.current?.scrollIntoView({ behavior: 'smooth' });
     } else if (label === 'COLLECTIONS') {
       collectionsRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -162,17 +207,29 @@ export function App() {
     }
   };
 
+  const handleSelectCategory = (category: string) => {
+    setActiveNav('SHOP');
+    setSelectedCategory((prev) => (prev === category ? null : category));
+    setShopMenuOpen(false);
+    shopRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   const renderProductCard = (product: Product) => {
     const activeSize = selectedSizes[product.id] || product.sizes[0];
+    const isHighlighted =
+      selectedCategory !== null && product.category === selectedCategory;
 
     return (
-      <article key={product.id} className="bg-[#ffffff] p-[20px] flex flex-col">
-        {/* Product Image Thumbnail (15px radius, flat, no border, no shadow) */}
+      <article
+        key={product.id}
+        className={`bg-[#ffffff] p-[20px] flex flex-col ${
+          isHighlighted ? 'outline outline-1 outline-[#000000]' : ''
+        }`}
+      >
         <div
           onClick={() => setPreviewProduct(product)}
           className="relative aspect-square w-full rounded-[15px] bg-[#f4f4f2] overflow-hidden cursor-pointer flex items-center justify-center"
         >
-          {/* ÉPUISÉ Sold-Out Pill Badge */}
           {product.soldOut && (
             <span className="bg-[#ffffff] text-[#000000] rounded-[50px] px-[20px] py-[10px] text-[12px] font-medium uppercase tracking-[0.047em]">
               ÉPUISÉ
@@ -180,7 +237,6 @@ export function App() {
           )}
         </div>
 
-        {/* Product Name */}
         <button
           type="button"
           onClick={() => setPreviewProduct(product)}
@@ -189,7 +245,6 @@ export function App() {
           {product.name}
         </button>
 
-        {/* Inline Size Selector */}
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-[5px]">
           {product.sizes.map((size) => {
             const isSelected = activeSize === size;
@@ -210,12 +265,10 @@ export function App() {
           })}
         </div>
 
-        {/* Price */}
         <p className="mt-1.5 text-center text-[12px] font-medium uppercase tracking-[0.047em] text-[#000000]">
           {formatEuro(product.price)}
         </p>
 
-        {/* Subtle Quick-Add Pill Action */}
         <div className="mt-3 flex justify-center">
           <button
             type="button"
@@ -253,39 +306,63 @@ export function App() {
       </div>
 
       {/* 2. Main Navigation Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#ffffff] border-b border-[#000000]">
+      <header
+        onMouseLeave={() => setShopMenuOpen(false)}
+        className="sticky top-0 z-30 w-full bg-[#ffffff] border-b border-[#000000] relative"
+      >
         <div className="max-w-[1400px] mx-auto px-6 h-14 flex items-center justify-between">
-          {/* Brand Logo */}
           <a
             href="#"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              handleNavClick('HOME');
             }}
             className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]"
           >
             VISIONNAIRE®
           </a>
 
-          {/* Flat Horizontal Nav Links */}
           <nav className="hidden md:flex items-center gap-[25px]">
-            {['NOUVEAUTÉS', 'SHOP', 'COLLECTIONS', 'ARCHIVES'].map((label) => (
-              <button
-                type="button"
-                key={label}
-                onClick={() => handleNavClick(label)}
-                className={`text-[14px] font-medium uppercase tracking-[0.058em] rounded-[40px] py-1 cursor-pointer transition-opacity ${
-                  activeNav === label
-                    ? 'text-[#000000] underline underline-offset-4'
-                    : 'text-[#000000] hover:opacity-60'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+            {(['HOME', 'SHOP', 'COLLECTIONS', 'ARCHIVES'] as const).map((label) => {
+              if (label === 'SHOP') {
+                return (
+                  <div
+                    key={label}
+                    onMouseEnter={() => setShopMenuOpen(true)}
+                    className="relative"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick('SHOP')}
+                      className={`text-[14px] font-medium uppercase tracking-[0.058em] rounded-[40px] py-1 cursor-pointer transition-opacity ${
+                        activeNav === 'SHOP' || shopMenuOpen
+                          ? 'text-[#000000] underline underline-offset-4'
+                          : 'text-[#000000] hover:opacity-60'
+                      }`}
+                    >
+                      SHOP
+                    </button>
+                  </div>
+                );
+              }
+
+              return (
+                <button
+                  type="button"
+                  key={label}
+                  onClick={() => handleNavClick(label)}
+                  className={`text-[14px] font-medium uppercase tracking-[0.058em] rounded-[40px] py-1 cursor-pointer transition-opacity ${
+                    activeNav === label
+                      ? 'text-[#000000] underline underline-offset-4'
+                      : 'text-[#000000] hover:opacity-60'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </nav>
 
-          {/* Right Actions: Newsletter + Cart */}
           <div className="flex items-center gap-5">
             <button
               type="button"
@@ -300,24 +377,66 @@ export function App() {
             <button
               type="button"
               onClick={() => setBagOpen(true)}
-              className="text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] cursor-pointer"
+              aria-label="Keranjang belanja"
+              className="inline-flex items-center gap-1.5 text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] cursor-pointer"
             >
-              PANIER ({bagCount})
+              <ShoppingCart className="w-4 h-4 stroke-[1.75]" />
+              <span className="text-[12px]">{bagCount}</span>
             </button>
           </div>
         </div>
+
+        {/* Hover Dropdown Menu untuk SHOP */}
+        {shopMenuOpen && (
+          <div className="w-full bg-[#ffffff] border-t border-b border-[#000000] px-6 py-6">
+            <div className="max-w-[1400px] mx-auto">
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#000000]">
+                  CATÉGORIES SHOP
+                </span>
+                {selectedCategory && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory(null)}
+                    className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#b94e3a] underline cursor-pointer"
+                  >
+                    RESET ({selectedCategory})
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-6 gap-y-2.5">
+                {SHOP_CATEGORIES.map((category) => {
+                  const active = selectedCategory === category;
+                  return (
+                    <button
+                      type="button"
+                      key={category}
+                      onClick={() => handleSelectCategory(category)}
+                      className={`text-left text-[11px] font-medium uppercase tracking-[0.05em] py-1 cursor-pointer transition-colors ${
+                        active
+                          ? 'text-[#b94e3a] underline underline-offset-4'
+                          : 'text-[#000000] hover:text-[#888888]'
+                      }`}
+                    >
+                      {category}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* 3. Split Editorial Hero (50/50 Hard Split) */}
       <section className="w-full grid grid-cols-1 md:grid-cols-2 min-h-[72vh] border-b border-[#000000]">
-        {/* Left Half: Empty Lifestyle Photograph Slot */}
         <div className="bg-[#ededeb] min-h-[360px] flex items-center justify-center border-b md:border-b-0 md:border-r border-[#000000]">
           <span className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
             VISUEL ÉDITORIAL
           </span>
         </div>
 
-        {/* Right Half: Solid Vellum Cream (#f7f5e8) Panel */}
         <div className="relative bg-[#f7f5e8] min-h-[360px] flex flex-col items-center justify-center p-8 text-center">
           <p className="text-[21px] font-medium uppercase tracking-[0.016em] text-[#000000] leading-[1.2]">
             VISIONNAIRE®
@@ -329,7 +448,6 @@ export function App() {
             ART CLUB
           </p>
 
-          {/* VOIR Pill Button (Ghost Variant, 50px radius) */}
           <div className="mt-8 md:absolute md:bottom-8 md:left-8 md:mt-0">
             <button
               type="button"
@@ -344,17 +462,31 @@ export function App() {
         </div>
       </section>
 
-      {/* 4. Product Grid Row 1 (NOUVEAUTÉS) */}
+      {/* 4. Product Grid Row 1 (HOME / SHOP) */}
       <section
         ref={shopRef}
         className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 pt-[35px] pb-[35px]"
       >
+        {selectedCategory && (
+          <div className="mb-4 flex items-center justify-between border-b border-[#000000] pb-2">
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em]">
+              FILTRE : {selectedCategory}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory(null)}
+              className="text-[10px] font-medium uppercase tracking-[0.06em] underline cursor-pointer"
+            >
+              TAMPILKAN SEMUA
+            </button>
+          </div>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[30px]">
           {nouveautesItems.map(renderProductCard)}
         </div>
       </section>
 
-      {/* 5. Collection Banner (Full-Width Vellum Cream Band) */}
+      {/* 5. Collection Banner */}
       <section
         ref={collectionsRef}
         className="w-full bg-[#f7f5e8] py-14 px-6 border-t border-b border-[#000000] flex flex-col items-center justify-center text-center"
@@ -408,14 +540,14 @@ export function App() {
         </div>
       </section>
 
-      {/* 8. Cookie Consent Bar (Full-Width Black Strip) */}
+      {/* 8. Cookie Consent Bar */}
       <footer className="mt-auto w-full bg-[#000000] text-[#ffffff] px-6 py-3">
         <p className="max-w-[1400px] mx-auto text-[11px] font-medium uppercase tracking-[0.033em] text-left">
           EN POURSUIVANT VOTRE NAVIGATION SUR CE SITE, VOUS ACCEPTEZ L&apos;UTILISATION DE COOKIES AFIN D&apos;AMÉLIORER VOTRE EXPÉRIENCE.
         </p>
       </footer>
 
-      {/* Product Quick View Modal (Flat Bone White, 1px Obsidian Border, No Shadow) */}
+      {/* Product Quick View Modal */}
       {previewProduct && (
         <div className="fixed inset-0 z-50 bg-[#000000]/40 flex items-center justify-center p-4">
           <div className="bg-[#ffffff] border border-[#000000] w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 relative">
@@ -441,7 +573,7 @@ export function App() {
             <div className="p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-[#000000]">
               <div>
                 <p className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
-                  VISIONNAIRE®
+                  VISIONNAIRE® — {previewProduct.category}
                 </p>
                 <h3 className="mt-1 text-[18px] font-bold uppercase tracking-[0.028em] text-[#000000]">
                   {previewProduct.name}
@@ -493,11 +625,10 @@ export function App() {
         </div>
       )}
 
-      {/* Newsletter Modal (Exact Style Reference Specs) */}
+      {/* Newsletter Modal */}
       {newsletterOpen && (
         <div className="fixed inset-0 z-50 bg-[#000000]/40 flex items-center justify-center p-4">
           <div className="bg-[#ffffff] w-full max-w-md border border-[#000000]">
-            {/* Header */}
             <div className="px-6 py-4 border-b border-[#000000] flex items-center justify-between">
               <span className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#b94e3a]">
                 VISIONNAIRE CLUB®
@@ -512,7 +643,6 @@ export function App() {
               </button>
             </div>
 
-            {/* Body */}
             <div className="p-6">
               <h3 className="text-[18px] font-medium uppercase tracking-[0.028em] text-[#000000]">
                 ABONNEZ-VOUS À NOTRE NEWSLETTER
@@ -551,14 +681,15 @@ export function App() {
         </div>
       )}
 
-      {/* Cart Drawer (Flat Bone White, 1px Obsidian Border) */}
+      {/* Cart Drawer */}
       {bagOpen && (
         <div className="fixed inset-0 z-50 bg-[#000000]/40 flex justify-end">
           <div className="bg-[#ffffff] w-full max-w-sm h-full border-l border-[#000000] flex flex-col justify-between p-6">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-[#000000]">
-                <span className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]">
-                  PANIER ({bagCount})
+                <span className="inline-flex items-center gap-2 text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]">
+                  <ShoppingCart className="w-4 h-4 stroke-[1.75]" />
+                  <span>({bagCount})</span>
                 </span>
                 <button
                   type="button"
