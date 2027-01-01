@@ -73,6 +73,11 @@ const ONE_SIZE_CATEGORIES = new Set<string>([
   'TOPI RIMBA',
 ]);
 
+const CATEGORY_IMAGE_OVERRIDES: Record<string, string> = {
+  'kaos-1': '/merch/kaos-01.jpg',
+  'polo-shirt-1': '/merch/kaos-01.jpg',
+};
+
 function slugify(text: string) {
   return text
     .toLowerCase()
@@ -93,24 +98,27 @@ function makeSampleSvg(label: string, variant: number, bg: string) {
 }
 
 const HERO_SAMPLE_IMAGE = makeSampleSvg('WAPEALA 2027', 1, '#ededeb');
-const CATEGORY_IMAGE_OVERRIDES: Record<string, string> = {
-  'kaos-1': '/merch/kaos-01.jpg',
-  'polo-shirt-1': '/merch/kaos-01.jpg',
-};
+
 const PRODUCTS: Product[] = SHOP_CATEGORIES.flatMap((category, catIdx) => {
   const sizes = ONE_SIZE_CATEGORIES.has(category) ? ['UNIQUE'] : SIZES;
   const basePrice = 45 + (catIdx % 6) * 20;
   const bg = catIdx % 2 === 0 ? '#f4f4f2' : '#f7f5e8';
 
-  return [1, 2, 3, 4].map((num) => ({
-    id: `${slugify(category)}-${num}`,
-    name: `${category} 0${num}`,
-    category,
-    price: basePrice + (num - 1) * 10,
-    soldOut: num === 4 && catIdx % 3 === 0,
-    sizes,
-    image: makeSampleSvg(category, num, bg),
-  }));
+  return [1, 2, 3, 4].map((num) => {
+    const id = `${slugify(category)}-${num}`;
+    return {
+      id,
+      name:
+        id === 'polo-shirt-1' || id === 'kaos-1'
+          ? 'RUGBY POLO STRIPE NAVY'
+          : `${category} 0${num}`,
+      category,
+      price: basePrice + (num - 1) * 10,
+      soldOut: num === 4 && catIdx % 3 === 0,
+      sizes,
+      image: CATEGORY_IMAGE_OVERRIDES[id] ?? makeSampleSvg(category, num, bg),
+    };
+  });
 });
 
 function formatEuro(amount: number) {
