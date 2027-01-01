@@ -434,16 +434,25 @@ export function App() {
         className="sticky top-0 z-30 w-full bg-[#ffffff] border-b border-[#000000] relative"
       >
         <div className="max-w-[1400px] mx-auto px-6 h-14 flex items-center justify-between">
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('HOME');
-            }}
-            className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]"
-          >
-            VISIONNAIRE®
-          </a>
+         <a
+  href="#"
+  onClick={(e) => {
+    e.preventDefault();
+    handleNavClick('HOME');
+  }}
+  className="flex items-center gap-2 group cursor-pointer"
+>
+  <div className="w-9 h-9 rounded-full overflow-hidden border border-[#000000] flex items-center justify-center bg-white">
+    <img
+      src="/cc72604e.png" // Pastikan file logo cc72604e.png ditaruh di folder public/ atau sesuaikan path-nya
+      alt="Logo WAPEALA UNDIP"
+      className="w-full h-full object-contain p-[2px]"
+    />
+  </div>
+  <span className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]">
+    WAPEALA UNDIP
+  </span>
+</a>
 
           <nav className="hidden md:flex items-center gap-[14px]">
             {(['HOME', 'SHOP', 'CONTACT', 'CARRER HUB'] as const).map((label) => {
@@ -576,29 +585,13 @@ export function App() {
           />
         </div>
 
-        <div className="relative bg-[#f7f5e8] min-h-[360px] flex flex-col items-center justify-center p-8 text-center">
-          <p className="text-[21px] font-medium uppercase tracking-[0.016em] text-[#000000] leading-[1.2]">
-            VISIONNAIRE®
-          </p>
-          <h1 className="mt-1 text-[45px] font-bold uppercase tracking-[0.016em] text-[#b94e3a] leading-[1.15]">
-            DAHLEN
-          </h1>
-          <p className="mt-1 text-[12px] font-medium uppercase tracking-[0.08em] text-[#000000]">
-            ART CLUB
-          </p>
-
-          <div className="mt-8 md:absolute md:bottom-8 md:left-8 md:mt-0">
-            <button
-              type="button"
-              onClick={() =>
-                shopRef.current?.scrollIntoView({ behavior: 'smooth' })
-              }
-              className="rounded-[50px] border border-[#000000] bg-transparent px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors cursor-pointer"
-            >
-              VOIR
-            </button>
+        <div className="w-24 h-24 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center mb-2">
+            <img
+              src="/wapeala-logo.jpg"
+              alt="WAPEALA Merchandise"
+              className="w-full h-full object-cover scale-125"
+            />
           </div>
-        </div>
       </section>
 
       {/* 4. All Shop Categories */}
