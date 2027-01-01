@@ -1,5 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { X, Plus, Minus, ShoppingCart } from 'lucide-react';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import { auth, googleProvider } from './firebase';
 
 interface Product {
   id: string;
@@ -135,11 +142,21 @@ export function App() {
   const [bagOpen, setBagOpen] = useState(false);
   const [previewProduct, setPreviewProduct] = useState<Product | null>(null);
 
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(false);
+
   const heroRef = useRef<HTMLElement | null>(null);
   const shopRef = useRef<HTMLElement | null>(null);
   const contactRef = useRef<HTMLElement | null>(null);
   const careerRef = useRef<HTMLElement | null>(null);
   const categoryRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     const sections: Array<{ label: string; el: HTMLElement | null }> = [
@@ -168,6 +185,26 @@ export function App() {
 
     return () => observer.disconnect();
   }, []);
+
+  const handleGoogleLogin = async () => {
+    try {
+      setAuthLoading(true);
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      console.error('Google login gagal:', err);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      setAuthLoading(true);
+      await signOut(auth);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   const handleSelectSize = (productId: string, size: string) => {
     setSelectedSizes((prev) => ({ ...prev, [productId]: size }));
@@ -383,17 +420,44 @@ export function App() {
             })}
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setBagOpen(true)}
-            aria-label="Keranjang belanja"
-            className={`inline-flex items-center gap-1.5 text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] cursor-pointer rounded-[40px] px-3 py-1.5 transition-colors ${
-              bagOpen ? 'bg-[#000000]/15 ring-1 ring-[#000000]/20' : 'hover:bg-[#000000]/8'
-            }`}
-          >
-            <ShoppingCart className="w-4 h-4 stroke-[1.75]" />
-            <span className="text-[12px]">{bagCount}</span>
-          </button>
+          <div className="flex items-center gap-3">
+            {user ? (
+              <div className="inline-flex items-center gap-2">
+                <span className="hidden sm:inline text-[11px] font-medium uppercase tracking-[0.04em] text-[#000000]">
+                  {user.displayName ?? user.email}
+                </span>
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={handleLogout}
+                  className="rounded-[40px] border border-[#000000] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.04em] cursor-pointer hover:bg-[#000000] hover:text-[#ffffff] transition-colors"
+                >
+                  {authLoading ? '...' : 'LOGOUT'}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={authLoading}
+                onClick={handleGoogleLogin}
+                className="rounded-[40px] border border-[#000000] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.04em] cursor-pointer hover:bg-[#000000] hover:text-[#ffffff] transition-colors"
+              >
+                {authLoading ? '...' : 'LOGIN GOOGLE'}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setBagOpen(true)}
+              aria-label="Keranjang belanja"
+              className={`inline-flex items-center gap-1.5 text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] cursor-pointer rounded-[40px] px-3 py-1.5 transition-colors ${
+                bagOpen ? 'bg-[#000000]/15 ring-1 ring-[#000000]/20' : 'hover:bg-[#000000]/8'
+              }`}
+            >
+              <ShoppingCart className="w-4 h-4 stroke-[1.75]" />
+              <span className="text-[12px]">{bagCount}</span>
+            </button>
+          </div>
         </div>
 
         {shopMenuOpen && (
