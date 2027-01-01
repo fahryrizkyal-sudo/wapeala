@@ -108,7 +108,6 @@ function makeSampleSvg(label: string, variant: number, bg: string) {
 const PRODUCTS: Product[] = SHOP_CATEGORIES.flatMap((category, catIdx) => {
   const sizes = ONE_SIZE_CATEGORIES.has(category) ? ['UNIQUE'] : SIZES;
   const basePrice = 45 + (catIdx % 6) * 20;
-  const bg = '#f5f5f7';
 
   return [1, 2, 3, 4].map((num) => {
     const id = `${slugify(category)}-${num}`;
@@ -122,7 +121,7 @@ const PRODUCTS: Product[] = SHOP_CATEGORIES.flatMap((category, catIdx) => {
       price: basePrice + (num - 1) * 10,
       soldOut: num === 4 && catIdx % 3 === 0,
       sizes,
-      image: CATEGORY_IMAGE_OVERRIDES[id] ?? makeSampleSvg(category, num, bg),
+      image: CATEGORY_IMAGE_OVERRIDES[id] ?? makeSampleSvg(category, num, '#f5f5f7'),
     };
   });
 });
@@ -371,15 +370,12 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#ffffff] text-[#1d1d1f] flex flex-col">
-      {/* Announcement Strip */}
       <div className="w-full bg-[#1d1d1f] text-white text-center py-2 px-4 text-[12px] tracking-wide">
-        WAPEALA Merchandise 2027 — Pemesanan resmi Danus PH 2026 langsung dengan nota otomatis (.docx)
+        WAPEALA Merchandise 2027 — Pemesanan resmi langsung dengan nota otomatis (.docx)
       </div>
 
-      {/* Main Header (iBox Style) */}
       <header className="sticky top-0 z-30 w-full bg-white/90 backdrop-blur-md border-b border-[#e5e5e7]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          {/* Left: Circular Logo */}
           <a
             href="#"
             onClick={(e) => {
@@ -402,7 +398,6 @@ export function App() {
             </span>
           </a>
 
-          {/* Center: Quick Nav & Search */}
           <div className="flex-1 max-w-md hidden md:flex items-center gap-2 bg-[#f5f5f7] rounded-full px-4 py-1.5 border border-transparent focus-within:border-[#d2d2d7] focus-within:bg-white transition-colors">
             <Search className="w-4 h-4 text-[#86868b] shrink-0" />
             <input
@@ -423,7 +418,6 @@ export function App() {
             )}
           </div>
 
-          {/* Right: Actions */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
@@ -474,7 +468,6 @@ export function App() {
           </div>
         </div>
 
-        {/* All Categories Dropdown */}
         {allCatOpen && (
           <div className="w-full bg-white border-t border-[#e5e5e7] shadow-lg">
             <div className="max-w-[1280px] mx-auto px-6 py-6">
@@ -511,7 +504,6 @@ export function App() {
         )}
       </header>
 
-      {/* Mobile Search Bar */}
       <div className="md:hidden px-4 py-2.5 bg-white border-b border-[#e5e5e7]">
         <div className="flex items-center gap-2 bg-[#f5f5f7] rounded-full px-4 py-2">
           <Search className="w-4 h-4 text-[#86868b]" />
@@ -525,7 +517,6 @@ export function App() {
         </div>
       </div>
 
-      {/* Hero Banner (iBox Full-Width Clean Style) */}
       <section className="w-full bg-[#f5f5f7] border-b border-[#e5e5e7]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 md:py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <div className="flex flex-col items-start text-left">
@@ -543,7 +534,7 @@ export function App() {
               WAPEALA Merchandise.
             </h1>
             <p className="mt-3 text-[16px] text-[#6e6e73] max-w-md leading-relaxed">
-              Perlengkapan dan apparel resmi Danus PH 2026. Pilih produk, masuk keranjang, dan terima nota `.docx` otomatis di emailmu.
+              Perlengkapan dan apparel resmi. Pilih produk, masuk keranjang, dan terima nota .docx otomatis di emailmu.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button
@@ -558,7 +549,7 @@ export function App() {
                 onClick={() => contactRef.current?.scrollIntoView({ behavior: 'smooth' })}
                 className="inline-flex items-center gap-1 rounded-full border border-[#1d1d1f] text-[#1d1d1f] px-5 py-2.5 text-[14px] font-medium hover:bg-white transition-colors cursor-pointer"
               >
-                Hubungi Danus <ChevronRight className="w-4 h-4" />
+                Hubungi Desk <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -575,10 +566,9 @@ export function App() {
         </div>
       </section>
 
-      {/* Horizontal Category Strip */}
       <section className="w-full bg-white border-b border-[#e5e5e7]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-5">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => jumpToCategory(null)}
@@ -608,7 +598,6 @@ export function App() {
         </div>
       </section>
 
-      {/* Featured Section */}
       {!selectedCategory && !searchQuery && (
         <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-12">
           <div className="flex items-end justify-between mb-6">
@@ -627,7 +616,6 @@ export function App() {
         </section>
       )}
 
-      {/* Main Catalog Grid */}
       <section
         ref={shopRef}
         className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-12 scroll-mt-20"
@@ -668,7 +656,6 @@ export function App() {
         )}
       </section>
 
-      {/* Contact Strip */}
       <section
         ref={contactRef}
         className="w-full bg-[#f5f5f7] border-t border-[#e5e5e7] py-12 px-4 sm:px-6 mt-auto"
@@ -701,7 +688,6 @@ export function App() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="w-full bg-white border-t border-[#e5e5e7] px-4 sm:px-6 py-5">
         <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[12px] text-[#86868b]">
           <span>© 2027 WAPEALA Merchandise. All rights reserved.</span>
@@ -709,7 +695,6 @@ export function App() {
         </div>
       </footer>
 
-      {/* Quick View Modal */}
       {previewProduct && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl grid grid-cols-1 md:grid-cols-2 overflow-hidden relative">
@@ -794,7 +779,6 @@ export function App() {
         </div>
       )}
 
-      {/* Cart Drawer */}
       {bagOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end">
           <div className="bg-white w-full max-w-md h-full shadow-2xl flex flex-col justify-between p-6">
@@ -834,4 +818,63 @@ export function App() {
                         <p className="mt-0.5 text-[12px] text-[#6e6e73]">
                           Ukuran: {line.size}
                         </p>
-                        <div className="mt-
+                        <div className="mt-2 flex items-center justify-between">
+                          <span className="text-[13px] font-semibold text-[#1d1d1f]">
+                            {formatEuro(line.product.price * line.qty)}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleQtyChange(line.key, -1)}
+                              className="w-7 h-7 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] flex items-center justify-center cursor-pointer"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="text-[13px] font-medium w-4 text-center">
+                              {line.qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleQtyChange(line.key, 1)}
+                              className="w-7 h-7 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5e7] flex items-center justify-center cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {bag.length > 0 && (
+              <div className="pt-4 border-t border-[#e5e5e7] space-y-3">
+                <div className="flex justify-between text-[15px] font-bold text-[#1d1d1f]">
+                  <span>Total</span>
+                  <span>{formatEuro(bagSubtotal)}</span>
+                </div>
+                <p className="text-[12px] text-[#6e6e73]">
+                  {user?.email
+                    ? `Nota .docx akan dikirim ke ${user.email}`
+                    : 'Login Google dulu untuk menerima nota .docx di email.'}
+                </p>
+                <button
+                  type="button"
+                  disabled={checkoutLoading}
+                  onClick={handleCheckout}
+                  className="w-full rounded-full bg-[#1d1d1f] text-white py-3 text-[14px] font-medium hover:bg-[#3a3a3c] cursor-pointer disabled:opacity-50 transition-colors"
+                >
+                  {checkoutLoading ? 'MENGIRIM NOTA...' : 'COMMANDER'}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
