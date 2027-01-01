@@ -85,6 +85,8 @@ const CATEGORY_IMAGE_OVERRIDES: Record<string, string> = {
   'polo-shirt-1': '/merch/kaos-01.jpg',
 };
 
+const WAPEALA_LOGO_SRC = '/wapeala-logo.jpeg';
+
 function slugify(text: string) {
   return text
     .toLowerCase()
@@ -434,25 +436,23 @@ export function App() {
         className="sticky top-0 z-30 w-full bg-[#ffffff] border-b border-[#000000] relative"
       >
         <div className="max-w-[1400px] mx-auto px-6 h-14 flex items-center justify-between">
-         <a
-  href="#"
-  onClick={(e) => {
-    e.preventDefault();
-    handleNavClick('HOME');
-  }}
-  className="flex items-center gap-2 group cursor-pointer"
->
-  <div className="w-9 h-9 rounded-full overflow-hidden border border-[#000000] flex items-center justify-center bg-white">
-    <img
-      src="/cc72604e.png" // Pastikan file logo cc72604e.png ditaruh di folder public/ atau sesuaikan path-nya
-      alt="Logo WAPEALA UNDIP"
-      className="w-full h-full object-contain p-[2px]"
-    />
-  </div>
-  <span className="text-[14px] font-bold uppercase tracking-[0.064em] text-[#000000]">
-    WAPEALA UNDIP
-  </span>
-</a>
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('HOME');
+            }}
+            aria-label="WAPEALA Merchandise"
+            className="inline-flex items-center cursor-pointer"
+          >
+            <span className="w-10 h-10 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center shrink-0">
+              <img
+                src={WAPEALA_LOGO_SRC}
+                alt="WAPEALA Merchandise"
+                className="w-full h-full object-cover scale-125"
+              />
+            </span>
+          </a>
 
           <nav className="hidden md:flex items-center gap-[14px]">
             {(['HOME', 'SHOP', 'CONTACT', 'CARRER HUB'] as const).map((label) => {
@@ -585,13 +585,33 @@ export function App() {
           />
         </div>
 
-        <div className="w-24 h-24 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center mb-2">
+        <div className="relative bg-[#f7f5e8] min-h-[360px] flex flex-col items-center justify-center p-8 text-center">
+          <div className="w-24 h-24 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center mb-2">
             <img
-              src="/wapeala-logo.jpeg"
+              src={WAPEALA_LOGO_SRC}
               alt="WAPEALA Merchandise"
               className="w-full h-full object-cover scale-125"
             />
           </div>
+          <h1 className="mt-1 text-[45px] font-bold uppercase tracking-[0.016em] text-[#b94e3a] leading-[1.15]">
+            DAHLEN
+          </h1>
+          <p className="mt-1 text-[12px] font-medium uppercase tracking-[0.08em] text-[#000000]">
+            ART CLUB
+          </p>
+
+          <div className="mt-8 md:absolute md:bottom-8 md:left-8 md:mt-0">
+            <button
+              type="button"
+              onClick={() =>
+                shopRef.current?.scrollIntoView({ behavior: 'smooth' })
+              }
+              className="rounded-[50px] border border-[#000000] bg-transparent px-[20px] py-[10px] text-[14px] font-medium uppercase tracking-[0.058em] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] transition-colors cursor-pointer"
+            >
+              VOIR
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* 4. All Shop Categories */}
@@ -754,9 +774,18 @@ export function App() {
 
             <div className="p-6 flex flex-col justify-between border-t md:border-t-0 md:border-l border-[#000000]">
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
-                  VISIONNAIRE® — {previewProduct.category}
-                </p>
+                <div className="inline-flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full overflow-hidden border border-[#000000] bg-[#ffffff] flex items-center justify-center shrink-0">
+                    <img
+                      src={WAPEALA_LOGO_SRC}
+                      alt="WAPEALA Merchandise"
+                      className="w-full h-full object-cover scale-125"
+                    />
+                  </span>
+                  <p className="text-[10px] font-medium uppercase tracking-[0.10em] text-[#888888]">
+                    {previewProduct.category}
+                  </p>
+                </div>
                 <h3 className="mt-1 text-[18px] font-bold uppercase tracking-[0.028em] text-[#000000]">
                   {previewProduct.name}
                 </h3>
