@@ -125,7 +125,7 @@ function makeSampleSvg(label: string, variant: number, bg = '#ffffff') {
   const accent = variant % 2 === 0 ? '#1d1d1f' : '#b94e3a';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
     <rect width="800" height="800" fill="${bg}"/>
-    <circle cx="400" cy="370" r="165" fill="${accent}" fill-opacity="0.06"/>
+    <circle cx="400" cy="370" r="165" fill="${accent}" fill-opacity="0.08"/>
     <text x="400" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#1d1d1f" letter-spacing="2">${label.replace(/&/g, '&amp;')}</text>
     <text x="400" y="416" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#6e6e73" letter-spacing="2">EDITION #0${variant}</text>
   </svg>`;
@@ -170,7 +170,9 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [deskFilter, setDeskFilter] = useState<'Semua' | 'Sekretariat' | 'Pickup Kampus'>('Semua');
   const [allCatOpen, setAllCatOpen] = useState(false);
-  const [promoSlide, setPromoSlide] = useState(0);
+
+  const [announcementIdx, setAnnouncementIdx] = useState(0);
+  const [heroSlide, setHeroSlide] = useState(0);
 
   const [bag, setBag] = useState<CartLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
@@ -192,6 +194,38 @@ export function App() {
     });
     return () => unsubscribe();
   }, []);
+
+  const announcements = [
+    'WAPEALA Merchandise 2027 — Pemesanan resmi dengan nota otomatis (.docx) via email.',
+    'Konfirmasi pembayaran & rekap divisi langsung terhubung ke akun Google kamu.',
+  ];
+
+  const heroSlides = [
+    {
+      title: 'WAPEALA Edition',
+      lines: ['Rapi. Fungsional. Kolektibel.'],
+      subtitle: 'Kini tersedia untuk batch 2027.',
+      priceNote: 'Mulai dari 45,00 € per item.',
+      cat: 'KAOS',
+      image: '/merch/kaos-01.jpg',
+    },
+    {
+      title: 'Windbreaker Series',
+      lines: ['Tahan angin. Siap lapangan.'],
+      subtitle: 'Batch terbatas divisi & anggota.',
+      priceNote: 'Mulai dari 65,00 € per item.',
+      cat: 'JAKET WINDBREAKER',
+      image: WAPEALA_LOGO_SRC,
+    },
+    {
+      title: 'Drinkware & Gear',
+      lines: ['Tumbler, Slayer, Lanyard.'],
+      subtitle: 'Cocok untuk harian & event.',
+      priceNote: 'Mulai dari 45,00 € per item.',
+      cat: 'TUMBLER',
+      image: WAPEALA_LOGO_SRC,
+    },
+  ];
 
   const handleGoogleLogin = async () => {
     if (!auth) {
@@ -355,32 +389,37 @@ export function App() {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const promoBanners = [
-    {
-      eyebrow: 'KOLEKSI 2027',
-      title: 'Bundle Apparel + Lanyard',
-      desc: 'Lebih hemat untuk pemesanan seragam divisi & anggota.',
-      cat: 'JAKET WINDBREAKER',
-    },
-    {
-      eyebrow: 'REKAP OTOMATIS',
-      title: 'Nota Resmi .docx via Email',
-      desc: 'Setiap checkout langsung mengirim dokumen nota ke akun Google kamu.',
-      cat: 'KAOS',
-    },
-    {
-      eyebrow: 'LIMITED BATCH',
-      title: 'Drinkware & Gear Harian',
-      desc: 'Tumbler, buff, slayer, dan sticker pack stok terbatas.',
-      cat: 'TUMBLER',
-    },
-  ];
+  const activeHero = heroSlides[heroSlide];
 
   return (
     <div className="min-h-screen bg-[#ffffff] text-[#1d1d1f] flex flex-col">
-      {/* Tier 1 + Tier 2 Header ala iBox */}
+      {/* Top Blue Announcement Bar */}
+      <div className="w-full bg-[#0071e3] text-white h-9 px-4 flex items-center justify-between text-[12px]">
+        <button
+          type="button"
+          aria-label="Pengumuman sebelumnya"
+          onClick={() =>
+            setAnnouncementIdx((prev) => (prev - 1 + announcements.length) % announcements.length)
+          }
+          className="p-1 hover:opacity-80 cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <p className="truncate text-center font-medium">
+          {announcements[announcementIdx]}
+        </p>
+        <button
+          type="button"
+          aria-label="Pengumuman berikutnya"
+          onClick={() => setAnnouncementIdx((prev) => (prev + 1) % announcements.length)}
+          className="p-1 hover:opacity-80 cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* 2-Tier Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#e5e5e7]">
-        {/* Top Row */}
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 shrink-0">
             <a
@@ -409,7 +448,6 @@ export function App() {
             </span>
           </div>
 
-          {/* Search Pill */}
           <div className="hidden md:flex flex-1 max-w-md items-center gap-2.5 bg-[#f2f2f4] rounded-full px-4 py-2">
             <Search className="w-4 h-4 text-[#6e6e73] shrink-0" />
             <input
@@ -430,7 +468,6 @@ export function App() {
             )}
           </div>
 
-          {/* Right Utility */}
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <button
               type="button"
@@ -490,7 +527,6 @@ export function App() {
           </div>
         </div>
 
-        {/* Sub-nav Row */}
         <nav className="border-t border-[#f0f0f2] bg-white">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-10 flex items-center justify-between gap-4 overflow-x-auto text-[12px] text-[#424245]">
             <div className="flex items-center gap-5 shrink-0">
@@ -565,25 +601,72 @@ export function App() {
         )}
       </header>
 
-      {/* Mobile Search */}
-      <div className="md:hidden px-4 py-2 bg-white border-b border-[#e5e5e7]">
-        <div className="flex items-center gap-2 bg-[#f2f2f4] rounded-full px-4 py-2">
-          <Search className="w-4 h-4 text-[#6e6e73]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari produk"
-            className="w-full bg-transparent text-[13px] outline-none"
-          />
-        </div>
-      </div>
+      {/* Full-Width Dark Hero Banner + Floating Dots */}
+      <section className="relative w-full bg-[#0b0b0c] text-white pb-10">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-12 pb-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center min-h-[380px]">
+          <div className="flex flex-col items-center md:items-end text-center md:text-right">
+            <div className="inline-flex items-center gap-2 mb-3">
+              <span className="w-6 h-6 rounded-full overflow-hidden border border-white/40 bg-white flex items-center justify-center">
+                <img
+                  src={WAPEALA_LOGO_SRC}
+                  alt="WAPEALA"
+                  className="w-full h-full object-cover scale-125"
+                />
+              </span>
+              <h1 className="text-[34px] sm:text-[42px] font-bold tracking-tight">
+                {activeHero.title}
+              </h1>
+            </div>
 
-      {/* Category Icon Strip ("Berbagai produk...") */}
+            {activeHero.lines.map((line) => (
+              <p key={line} className="text-[20px] sm:text-[24px] font-semibold text-white/95">
+                {line}
+              </p>
+            ))}
+            <p className="mt-3 text-[13px] text-white/75">{activeHero.subtitle}</p>
+            <p className="text-[13px] text-white/75">{activeHero.priceNote}</p>
+
+            <button
+              type="button"
+              onClick={() => jumpToCategory(activeHero.cat)}
+              className="mt-5 rounded-full border border-white/60 px-6 py-2 text-[13px] font-medium text-white hover:bg-white hover:text-[#0b0b0c] transition-colors cursor-pointer"
+            >
+              Selengkapnya
+            </button>
+          </div>
+
+          <div className="flex justify-center md:justify-start">
+            <div className="w-64 sm:w-72 h-64 sm:h-72 rounded-3xl overflow-hidden border border-white/15 bg-[#161618] flex items-center justify-center shadow-2xl">
+              <img
+                src={activeHero.image}
+                alt={activeHero.title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Floating Indicator Dots */}
+        <div className="max-w-fit mx-auto bg-white rounded-full px-4 py-2 shadow-lg flex items-center gap-2">
+          {heroSlides.map((_, idx) => (
+            <button
+              type="button"
+              key={idx}
+              aria-label={`Hero slide ${idx + 1}`}
+              onClick={() => setHeroSlide(idx)}
+              className={`h-2 rounded-full transition-all cursor-pointer ${
+                heroSlide === idx ? 'w-5 bg-[#6e6e73]' : 'w-2 bg-[#d2d2d7]'
+              }`}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Category Icon Strip */}
       <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-8 pb-4">
-        <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#1d1d1f] mb-4">
+        <h2 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#1d1d1f] mb-4">
           Berbagai produk WAPEALA.
-        </h1>
+        </h2>
 
         <div className="relative">
           <button
@@ -595,10 +678,7 @@ export function App() {
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <div
-            ref={catTrackRef}
-            className="flex gap-6 overflow-x-auto pb-2 scroll-smooth"
-          >
+          <div ref={catTrackRef} className="flex gap-6 overflow-x-auto pb-2 scroll-smooth">
             {SHOP_CATEGORIES.map((category, i) => {
               const active = selectedCategory === category;
               return (
@@ -643,7 +723,7 @@ export function App() {
         </div>
       </section>
 
-      {/* "Cek yang terbaru." Carousel */}
+      {/* Carousel "Cek yang terbaru." */}
       <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-8">
         <h2 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#1d1d1f] mb-5">
           Cek yang terbaru.
@@ -659,10 +739,7 @@ export function App() {
             <ChevronLeft className="w-5 h-5" />
           </button>
 
-          <div
-            ref={latestTrackRef}
-            className="flex gap-5 overflow-x-auto pb-3 scroll-smooth"
-          >
+          <div ref={latestTrackRef} className="flex gap-5 overflow-x-auto pb-3 scroll-smooth">
             {latestProducts.map((product) => {
               const activeSize = selectedSizes[product.id] || product.sizes[0];
               return (
@@ -689,9 +766,7 @@ export function App() {
                     <h3 className="mt-1 text-[16px] font-bold text-[#1d1d1f]">
                       {product.name}
                     </h3>
-                    <p className="mt-1 text-[12px] text-[#6e6e73]">
-                      {product.tagline}
-                    </p>
+                    <p className="mt-1 text-[12px] text-[#6e6e73]">{product.tagline}</p>
 
                     <div className="mt-3 flex flex-wrap justify-center gap-1">
                       {product.sizes.slice(0, 4).map((sz) => (
@@ -750,44 +825,86 @@ export function App() {
         </div>
       </section>
 
-      {/* Promo Banner Strip + Dots */}
-      <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-4">
-        <div className="rounded-2xl bg-[#f5f5f7] border border-[#e5e5e7] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* 2-Column Promo Grid */}
+      <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="rounded-2xl border border-[#e5e5e7] bg-[#f9f9fb] p-8 flex flex-col items-center text-center justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#b94e3a]">
-              {promoBanners[promoSlide].eyebrow}
-            </p>
-            <h3 className="mt-1 text-[22px] font-bold text-[#1d1d1f]">
-              {promoBanners[promoSlide].title}
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#b94e3a]">
+              NEW
+            </span>
+            <h3 className="mt-1 text-[28px] font-bold text-[#1d1d1f]">
+              Jaket Windbreaker 2027
             </h3>
-            <p className="mt-1 text-[13px] text-[#6e6e73]">
-              {promoBanners[promoSlide].desc}
+            <p className="mt-1 text-[14px] text-[#6e6e73]">
+              Siap cuaca dinamis. Mulai 65,00 €.
             </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => jumpToCategory(promoBanners[promoSlide].cat)}
-            className="rounded-full border border-[#1d1d1f] px-5 py-2 text-[12px] font-semibold text-[#1d1d1f] hover:bg-[#1d1d1f] hover:text-white transition-colors cursor-pointer shrink-0"
-          >
-            Selengkapnya
-          </button>
-        </div>
-        <div className="mt-3 flex justify-center gap-2">
-          {promoBanners.map((_, idx) => (
             <button
               type="button"
-              key={idx}
-              aria-label={`Slide ${idx + 1}`}
-              onClick={() => setPromoSlide(idx)}
-              className={`h-2 rounded-full transition-all cursor-pointer ${
-                promoSlide === idx ? 'w-6 bg-[#1d1d1f]' : 'w-2 bg-[#d2d2d7]'
-              }`}
+              onClick={() => jumpToCategory('JAKET WINDBREAKER')}
+              className="mt-4 rounded-full bg-[#0071e3] text-white px-6 py-2 text-[13px] font-semibold hover:bg-[#0062c4] cursor-pointer"
+            >
+              Beli sekarang
+            </button>
+          </div>
+          <img
+            src={makeSampleSvg('WINDBREAKER', 1, '#f9f9fb')}
+            alt="Jaket Windbreaker"
+            className="mt-6 w-52 h-52 object-contain"
+          />
+        </div>
+
+        <div className="flex flex-col gap-5">
+          <div className="rounded-2xl border border-[#e5e5e7] bg-white p-6 flex items-center justify-between gap-4 flex-1">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#b94e3a]">
+                NEW
+              </span>
+              <h3 className="text-[22px] font-bold text-[#1d1d1f]">
+                Tumbler &amp; Slayer
+              </h3>
+              <p className="text-[13px] text-[#6e6e73]">Mulai 45,00 €.</p>
+              <button
+                type="button"
+                onClick={() => jumpToCategory('TUMBLER')}
+                className="mt-3 rounded-full bg-[#0071e3] text-white px-5 py-1.5 text-[12px] font-semibold cursor-pointer"
+              >
+                Beli sekarang
+              </button>
+            </div>
+            <img
+              src={makeSampleSvg('TUMBLER', 2, '#ffffff')}
+              alt="Tumbler"
+              className="w-32 h-32 object-contain shrink-0"
             />
-          ))}
+          </div>
+
+          <div className="rounded-2xl border border-[#e5e5e7] bg-white p-6 flex items-center justify-between gap-4 flex-1">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#b94e3a]">
+                NEW
+              </span>
+              <h3 className="text-[22px] font-bold text-[#1d1d1f]">
+                Lanyard &amp; Keychain
+              </h3>
+              <p className="text-[13px] text-[#6e6e73]">Mulai 45,00 €.</p>
+              <button
+                type="button"
+                onClick={() => jumpToCategory('LANYARD')}
+                className="mt-3 rounded-full bg-[#0071e3] text-white px-5 py-1.5 text-[12px] font-semibold cursor-pointer"
+              >
+                Beli sekarang
+              </button>
+            </div>
+            <img
+              src={makeSampleSvg('LANYARD', 3, '#ffffff')}
+              alt="Lanyard"
+              className="w-32 h-32 object-contain shrink-0"
+            />
+          </div>
         </div>
       </section>
 
-      {/* 3-Column Value Props ("Lebih lanjut >") */}
+      {/* 3-Column Value Props */}
       <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-10 border-b border-[#e5e5e7]">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
           <div className="flex flex-col items-center">
@@ -843,7 +960,7 @@ export function App() {
         </div>
       </section>
 
-      {/* 4-Column Accessory Cards ("Tersedia mulai...") */}
+      {/* 4-Column Accessory Cards */}
       <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-10">
         <h2 className="text-[24px] font-bold tracking-tight text-[#1d1d1f] mb-5">
           Aksesori unggulan WAPEALA.
@@ -866,9 +983,7 @@ export function App() {
                 )}
               </div>
               <div>
-                <h3 className="text-[16px] font-bold text-[#1d1d1f]">
-                  {item.title}
-                </h3>
+                <h3 className="text-[16px] font-bold text-[#1d1d1f]">{item.title}</h3>
                 <p className="mt-1 text-[12px] text-[#6e6e73]">{item.sub}</p>
                 <p className="mt-3 text-[12px] font-medium text-[#1d1d1f]">
                   Tersedia mulai {formatEuro(item.minPrice)}.
@@ -879,11 +994,36 @@ export function App() {
         </div>
       </section>
 
-      {/* Split Help Banner ("Butuh bantuan?" ala screenshot) */}
-      <section
-        ref={helpRef}
-        className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-4"
-      >
+      {/* 4-Card Services Grid */}
+      <section className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6">
+        <h2 className="text-[24px] font-bold tracking-tight text-[#1d1d1f] mb-5">
+          Layanan pemesanan &amp; rekap.
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[
+            { tag: 'IN DESK', title: 'Kirim atau ambil', desc: 'Atur pengiriman atau pickup di sekretariat.' },
+            { tag: 'REKAP', title: 'Pesanan divisi', desc: 'Satukan rekap ukuran per anggota.' },
+            { tag: 'DOCX', title: 'Nota otomatis', desc: 'Lampiran nota .docx terkirim ke email.' },
+            { tag: 'SUPPORT', title: 'Bantuan untukmu', desc: 'Konfirmasi stok & revisi data pesanan.' },
+          ].map((card) => (
+            <div
+              key={card.title}
+              className="rounded-2xl border border-[#e5e5e7] bg-white p-6 flex flex-col justify-between"
+            >
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#6e6e73]">
+                  {card.tag}
+                </span>
+                <h3 className="mt-2 text-[18px] font-bold text-[#1d1d1f]">{card.title}</h3>
+                <p className="mt-2 text-[13px] text-[#6e6e73]">{card.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Split Help Banner */}
+      <section ref={helpRef} className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6">
         <div className="rounded-2xl border border-[#e5e5e7] bg-[#f5f5f7] overflow-hidden grid grid-cols-1 md:grid-cols-2">
           <div className="p-8 bg-white flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-[#e5e5e7]">
             <div className="w-24 h-24 rounded-full overflow-hidden border border-[#1d1d1f] bg-white flex items-center justify-center">
@@ -898,9 +1038,7 @@ export function App() {
             </p>
           </div>
           <div className="p-8 sm:p-12 flex flex-col items-center justify-center text-center">
-            <h3 className="text-[28px] font-bold text-[#1d1d1f]">
-              Butuh bantuan?
-            </h3>
+            <h3 className="text-[28px] font-bold text-[#1d1d1f]">Butuh bantuan?</h3>
             <p className="mt-2 text-[14px] text-[#6e6e73]">
               Dapatkan bantuan pemesanan, ukuran, atau nota yang kamu butuhkan.
             </p>
@@ -914,7 +1052,7 @@ export function App() {
         </div>
       </section>
 
-      {/* Full Catalog Grid (All 26 Categories + Search/Filter) */}
+      {/* Full Catalog Grid */}
       <section
         ref={catalogRef}
         className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-12 scroll-mt-24"
@@ -924,9 +1062,7 @@ export function App() {
             <h2 className="text-[24px] font-bold tracking-tight text-[#1d1d1f]">
               {selectedCategory ?? (searchQuery ? `Hasil "${searchQuery}"` : 'Katalog Lengkap')}
             </h2>
-            <p className="text-[13px] text-[#6e6e73]">
-              {filteredProducts.length} produk tersedia
-            </p>
+            <p className="text-[13px] text-[#6e6e73]">{filteredProducts.length} produk tersedia</p>
           </div>
           {(selectedCategory || searchQuery) && (
             <button
@@ -1136,9 +1272,7 @@ export function App() {
                         <p className="text-[14px] font-semibold truncate">
                           {line.product.name}
                         </p>
-                        <p className="text-[12px] text-[#6e6e73]">
-                          Ukuran: {line.size}
-                        </p>
+                        <p className="text-[12px] text-[#6e6e73]">Ukuran: {line.size}</p>
                         <div className="mt-2 flex items-center justify-between">
                           <span className="text-[13px] font-bold">
                             {formatEuro(line.product.price * line.qty)}
